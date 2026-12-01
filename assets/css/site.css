@@ -85,3 +85,10 @@ canvas[data-scene] { display: block; width: 100%; image-rendering: pixelated; }
 main { counter-reset: fig; }
 .card-fig { counter-increment: fig; }
 .caption::before { content: "Fig. " counter(fig) " — "; color: var(--ink); }
+
+/* recognition reveal (classes added by the home page script, so no-js and reduced motion see it plain) */
+.count { font-weight: normal; font-variant-numeric: tabular-nums; }
+.rec.pending li { opacity: 0; transform: translateY(8px); }
+.rec.in li { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s ease; transition-delay: calc(var(--i) * 140ms); }
+.rec li { border-bottom: 1px solid transparent; }
+.rec.in li { border-bottom-color: #eee; transition-property: opacity, transform, border-color; }

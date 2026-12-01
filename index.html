@@ -16,7 +16,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="stylesheet" href="/assets/css/site.css?v=79" />
+<link rel="stylesheet" href="/assets/css/site.css?v=80" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ryan Ahn","alternateName":"Ahn Jaemin","url":"https://ryanjmahn.github.io/","address":{"@type":"PostalAddress","addressLocality":"Seoul","addressCountry":"KR"},"sameAs":["https://github.com/ryanjmahn","https://www.linkedin.com/in/ryan-ahn-57b570440/"]}
 </script>
@@ -46,11 +46,11 @@
 
   <section id="recognition" aria-labelledby="h-recognition">
     <h2 id="h-recognition">Recognition</h2>
-    <ul>
-      <li><div>NeurIPS 2026 TAE: 1 of 3 all-high-school-author papers among 226 accepted <span>(1.33%)</span></div><time datetime="2026">2026</time></li>
-      <li><div>CJSJ semi-finalist: advanced from 200 quarterfinalists chosen out of 1,250 entries</div><time datetime="2026">2026</time></li>
+    <ul class="rec">
+      <li><div>NeurIPS 2026 TAE: 1 of 3 all-high-school-author papers among <b class="count" data-to="226">226</b> accepted <span>(1.33%)</span></div><time datetime="2026">2026</time></li>
+      <li><div>CJSJ semi-finalist: advanced from <b class="count" data-to="200">200</b> quarterfinalists chosen out of <b class="count" data-to="1250">1,250</b> entries</div><time datetime="2026">2026</time></li>
       <li><div>a16z speedrun alpha, final round <span>· OpenWM</span></div><time datetime="2026">2026</time></li>
-      <li><div>YC F26 &amp; f.inc, top 10% of applicants <span>· Probix Labs</span></div><time datetime="2026">2026</time></li>
+      <li><div>YC F26 &amp; f.inc, top <b class="count" data-to="10">10</b>% of applicants <span>· Probix Labs</span></div><time datetime="2026">2026</time></li>
       <li><div>Harvard International Review Academic Writing Contest, bronze medal</div><time datetime="2026">2026</time></li>
     </ul>
   </section>
@@ -60,6 +60,28 @@
   <p>If you'd like to collaborate, reach out:<br />
   <a href="mailto:ryanjmahn1@gmail.com">ryanjmahn1@gmail.com</a></p>
 </footer>
+<script>
+// recognition: lines rise in one by one when scrolled into view, and their numbers count up
+(function () {
+  var ul = document.querySelector(".rec");
+  if (!ul || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  ul.classList.add("pending");
+  [].forEach.call(ul.children, function (li, i) { li.style.setProperty("--i", i); });
+  new IntersectionObserver(function (es, io) {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    ul.classList.add("in");
+    ul.querySelectorAll("[data-to]").forEach(function (el) {
+      var to = +el.dataset.to, t0 = performance.now() + el.closest("li").style.getPropertyValue("--i") * 140 + 150;
+      (function step(now) {
+        var k = Math.max(0, Math.min(1, (now - t0) / 1000));
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString("en-US");
+        if (k < 1) requestAnimationFrame(step);
+      })(performance.now());
+    });
+  }, { threshold: .3 }).observe(ul);
+})();
+</script>
 <script src="/assets/js/dither.js?v=16" defer></script>
 </body>
 </html>
