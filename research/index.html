@@ -16,7 +16,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="stylesheet" href="/assets/css/site.css?v=77" />
+<link rel="stylesheet" href="/assets/css/site.css?v=79" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -43,8 +43,8 @@
         <p class="nums"><b>36 of 40</b> errors caught by plain text-matching, <b>11</b> by our AI · <b>7</b> flaws in our own evaluation · an <b>11-point</b> checklist so other labs catch theirs</p>
       </div>
       <div class="card-fig">
-        <canvas data-scene="protein" role="img" aria-label="A phylogenetic tree feeding a sequence alignment; three residues in the reconstructed ancestor row are flagged in red"></canvas>
-        <p class="caption">A tree of living sequences feeds the reconstructed ancestor (top row). Red marks the residues flagged as errors.</p>
+        <canvas data-scene="protein" data-anim role="img" aria-label="A phylogenetic tree feeding a sequence alignment; three residues in the reconstructed ancestor row are flagged in red"></canvas>
+        <p class="caption">Reconstructing an ancestor (top row) from living sequences. The checker flags ancestor residues the evidence doesn't support (red).</p>
         <div class="cta"><a class="pill" href="https://neurips.cc/virtual/2026/loc/sydney/178278" target="_blank" rel="noreferrer">paper ↗</a> <a class="pill" href="https://github.com/ryanjmahn/ProteinMPNN-Extension" target="_blank" rel="noreferrer">repo ↗</a></div>
       </div>
     </article>
@@ -56,8 +56,8 @@
         <p class="nums"><b>4 of 5</b> diagnostic patterns erased at 224×224 → 28×28 · <b>~80%</b> of detail kept instead of a third · skin-tone gap cut <b>52%</b></p>
       </div>
       <div class="card-fig">
-        <canvas data-scene="derma" role="img" aria-label="Skin cancer images on light and dark skin at full resolution, and the same images downsampled to coarse blocks where the diagnostic patterns wash out"></canvas>
-        <p class="caption">Light and dark skin, full resolution vs. 28×28. Downsampling washes out the diagnostic patterns, more so on darker skin.</p>
+        <canvas data-scene="derma" data-anim role="img" aria-label="Skin cancer images on light and dark skin at full resolution, and the same images downsampled to coarse blocks where the diagnostic patterns wash out"></canvas>
+        <p class="caption">The same lesion on light and dark skin, at full resolution vs. 28×28. Downsampling erases the diagnostic patterns, more so on darker skin.</p>
         <div class="cta"><a class="pill" href="https://neurips.cc/virtual/2026/loc/paris/162359" target="_blank" rel="noreferrer">paper ↗</a> <a class="pill" href="https://github.com/ryanjmahn/DermaMNIST-Extension" target="_blank" rel="noreferrer">repo ↗</a></div>
       </div>
     </article>
@@ -69,8 +69,8 @@
         <p class="nums"><b>0.95</b> MCC for the simplest tool vs <b>0.12</b> for the specialist · scaled to <b>218</b> proteins · a trust rule right <b>75%</b> of the time against <b>37%</b> overall</p>
       </div>
       <div class="card-fig">
-        <canvas data-scene="pocket" role="img" aria-label="A ladder of protein conformers with a cryptic pocket opening step by step, and bars comparing MCC 0.95 for the simplest tool with 0.12 for the specialist"></canvas>
-        <p class="caption">Conformers as the cryptic pocket opens. Bars: MCC 0.95 for the simplest tool vs. 0.12 for the specialist.</p>
+        <canvas data-scene="pocket" data-anim role="img" aria-label="A ladder of protein conformers with a cryptic pocket opening step by step, and bars comparing MCC 0.95 for the simplest tool with 0.12 for the specialist"></canvas>
+        <p class="caption">The Switch-II pocket opening across conformers. Bars: the simplest tool scored MCC 0.95, the cryptic-pocket specialist 0.12.</p>
         <div class="cta"><a class="pill" href="/assets/papers/kras-g12d-switch-ii-benchmark.pdf">paper ↗</a> <a class="pill" href="https://github.com/ryanjmahn/KRAS-G12D-SIIP-Benchmark" target="_blank" rel="noreferrer">repo ↗</a></div>
       </div>
     </article>
@@ -81,6 +81,6 @@
   <p>If you'd like to collaborate, reach out:<br />
   <a href="mailto:ryanjmahn1@gmail.com">ryanjmahn1@gmail.com</a></p>
 </footer>
-<script src="/assets/js/dither.js?v=10" defer></script>
+<script src="/assets/js/dither.js?v=16" defer></script>
 </body>
 </html>

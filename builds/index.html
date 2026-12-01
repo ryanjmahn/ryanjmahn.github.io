@@ -16,7 +16,7 @@
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<link rel="stylesheet" href="/assets/css/site.css?v=77" />
+<link rel="stylesheet" href="/assets/css/site.css?v=79" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,23 +35,31 @@
   <section aria-labelledby="h-builds">
     <h1 id="h-builds">Builds</h1>
     <p class="lede">Both companies I've helped start build verification: first for published science, now for physical AI.</p>
-    <details id="openwm">
-      <summary><span class="ttl"><img class="ico" src="/assets/img/logos/openwm.svg" alt="" width="20" height="20" loading="lazy" />OpenWM <span>· co-founder</span></span><time>now</time></summary>
-      <div class="body">
+    <article class="card" id="openwm">
+      <div class="card-text">
+        <h2><img class="ico" src="/assets/img/logos/openwm.svg" alt="" width="20" height="20" loading="lazy" />OpenWM</h2>
         <p class="meta">Co-founder · Sep 2026 → now</p>
         <p>Building the verification layer for physical AI.</p>
         <p class="nums">a16z speedrun alpha, final round · $2,500 grant from a startup accelerator</p>
       </div>
-    </details>
-    <details id="probix">
-      <summary><span class="ttl"><img class="ico" src="/assets/img/logos/probix.png" alt="" width="20" height="20" loading="lazy" />Probix Labs <span>· co-founder &amp; COO</span></span><time>2026</time></summary>
-      <div class="body">
+      <div class="card-fig">
+        <canvas data-scene="openwm" data-anim role="img" aria-label="A robot arm reaching for a cup; its real path drifts from the predicted path and is flagged with a red ring"></canvas>
+        <p class="caption">The world model predicts the arm's path (cyan). When the real motion drifts from it, the verifier flags it (red) before anything breaks.</p>
+      </div>
+    </article>
+    <article class="card" id="probix">
+      <div class="card-text">
+        <h2><img class="ico" src="/assets/img/logos/probix.png" alt="" width="20" height="20" loading="lazy" />Probix Labs</h2>
         <p class="meta">Co-founder &amp; COO · Feb → Sep 2026</p>
         <p>A product lab building tools that verify published science, aimed at the reproducibility crisis. I built two of them, both for auditing biomedical research, and secured the IEEE North Macedonia chair as a founding partner.</p>
         <p class="nums"><b>260+</b> waitlist · top <b>10%</b> applicant, YC F26 &amp; Founders Inc</p>
-        <p class="more"><a href="https://www.tryprobix.com/" target="_blank" rel="noreferrer">site ↗</a></p>
       </div>
-    </details>
+      <div class="card-fig">
+        <canvas data-scene="probix" data-anim role="img" aria-label="A paper under a magnifying glass with some lines marked green and others red"></canvas>
+        <p class="caption">Auditing a biomedical paper: claims that hold up are marked green, ones that don't are flagged red.</p>
+        <div class="cta"><a class="pill" href="https://www.tryprobix.com/" target="_blank" rel="noreferrer">site ↗</a></div>
+      </div>
+    </article>
   </section>
 </main>
 
@@ -59,5 +67,6 @@
   <p>If you'd like to collaborate, reach out:<br />
   <a href="mailto:ryanjmahn1@gmail.com">ryanjmahn1@gmail.com</a></p>
 </footer>
+<script src="/assets/js/dither.js?v=16" defer></script>
 </body>
 </html>

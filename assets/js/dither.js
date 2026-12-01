@@ -57,8 +57,17 @@ function conformer(u, v, cx, cy, open) {
   if (r > R || Math.hypot(u - px, v - py) < .065 * open) return null;
   return hash(Math.floor(u * 90), Math.floor(v * 90)) > .85 ? DEEP : lerp(LAV, DEEP, r / R);
 }
+// loop progress 0..1 over the first dur seconds of each period; t < 0 means a still frame, shown finished
+function prog(t, period, dur) { return t < 0 ? 1 : Math.min(1, (t % period) / dur); }
 function rainbow(h) { h *= 2 * Math.PI; return [150 + 105 * Math.cos(h), 150 + 105 * Math.cos(h - 2.1), 150 + 105 * Math.cos(h - 4.2)]; }
 
+// quadratic bezier point, and squared distance from (u, v) to the curve over t in [t0, t1]
+function bez(p, t) { var m = 1 - t; return [m * m * p[0] + 2 * m * t * p[2] + t * t * p[4], m * m * p[1] + 2 * m * t * p[3] + t * t * p[5]]; }
+function bezDist(u, v, p, t0, t1) {
+  var best = 9;
+  for (var i = 0; i <= 40; i++) { var q = bez(p, t0 + (t1 - t0) * i / 40), d = (u - q[0]) * (u - q[0]) + (v - q[1]) * (v - q[1]); if (d < best) best = d; }
+  return best;
+}
 var WL = .675, DECKV = .79; // hangang waterline and the bridge deck
 // everything above the water: sky, clouds, bukhansan, namsan with the tower, apartments and towers, the riverside road
 function skyline(u, v, ax, t) {
@@ -108,27 +117,28 @@ var SCENES = {
   },
   // ancestral reconstruction: a tree of living sequences feeding a reconstructed ancestor (top row).
   // three ancestor residues disagree with what the evidence supports; the checker flags those columns in red
-  protein: function (u, v, ax) {
-    var c = BG1, x0 = .34, cw = (ax - .38) / 14, j = Math.floor((u - x0) / cw), lx = (u - x0) / cw - j;
+  protein: function (u, v, ax, t) {
+    var sc = prog(t, 7, 4.5) * 14, c = BG1, x0 = .34, cw = (ax - .38) / 14, j = Math.floor((u - x0) / cw), lx = (u - x0) / cw - j;
     for (var i = 0; i < TREE.length; i++) { var q = TREE[i]; if (seg(u, v, q[0], q[1], q[2], q[3]) < .006 * .006) c = INK; }
     if (u > x0 && j < 14) {
-      var bad = ERR.indexOf(j) >= 0, base = Math.floor(hash(j, 0) * 4);
+      var flag = ERR.indexOf(j) >= 0, bad = flag && j < sc, base = Math.floor(hash(j, 0) * 4);
       LEAF.concat([ANC]).forEach(function (rv, i) {
         if (Math.abs(v - rv) < .038 && lx > .1 && lx < .9) {
-          var cls = rv === ANC ? (bad ? (base + 2) % 4 : base) : hash(j, i + 1) > .82 ? (base + 1) % 4 : base;
+          var cls = rv === ANC ? (flag ? (base + 2) % 4 : base) : hash(j, i + 1) > .82 ? (base + 1) % 4 : base;
           c = AA[cls];
           if (rv === ANC && bad) c = RED;
         }
       });
       // red box around each flagged column
       var top = ANC - .055, bot = LEAF[5] + .055;
+      if (sc < 14 && j === Math.floor(sc) && v > top && v < bot) c = lerp(c, [94, 200, 255], .45); // the scan line
       if (bad && v > top && v < bot && (lx < .1 || lx > .9 || Math.abs(v - top) < .008 || Math.abs(v - bot) < .008)) c = RED;
     }
     return c;
   },
   // rows: light and dark skin. columns: full resolution, then averaged down to a coarse 28x28-style grid,
   // where the network, globules and veil wash out, and the lesion nearly vanishes on darker skin
-  derma: function (u, v, ax) {
+  derma: function (u, v, ax, t) {
     var pw = (ax - .14) / 2, col = u < .05 + pw ? 0 : u > .09 + pw ? 1 : -1, dark = v > .5, top = dark ? .53 : .05;
     if (col < 0 || v < .05 || v > .95 || (v > .47 && v < .53)) {
       if (col < 0 && Math.abs(v - .5) < (.095 + pw - u) * .9 && u > .05 + pw) return INK; // arrow
@@ -137,55 +147,128 @@ var SCENES = {
     var px = col ? .09 + pw : .05, cx = px + pw / 2, cy = top + .21, sk = dark ? [132, 90, 66] : SKIN1;
     var L = function (x, y) { return lesion(x - cx, y - cy, dark) || sk; };
     if (!col) return L(u, v);
-    var g = pw / 10, gx = px + (Math.floor((u - px) / g) + .5) * g, gy = top + (Math.floor((v - top) / g) + .5) * g, m = [0, 0, 0];
+    var e = t < 0 ? 1 : .5 - .5 * Math.cos(t * 1.1), g = pw / (10 + 22 * (1 - e)), gx = px + (Math.floor((u - px) / g) + .5) * g, gy = top + (Math.floor((v - top) / g) + .5) * g, m = [0, 0, 0];
     for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var k = L(gx + a * g / 3, gy + b * g / 3); m[0] += k[0] / 9; m[1] += k[1] / 9; m[2] += k[2] / 9; }
     return m;
   },
   // top: a ladder of conformers where the cryptic pocket opens step by step and the ligand fits in.
   // bottom: MCC for the simplest tool (0.95) against the cryptic-pocket specialist (0.12)
-  pocket: function (u, v, ax) {
+  pocket: function (u, v, ax, t) {
     var c = BG1;
     if (Math.abs(v - .28) < .005 && u > .12 && u < ax - .12 && Math.floor(u * 50) % 2 === 0) c = INK;
     for (var i = 0; i < 4; i++) {
-      var cx = ax * (.14 + .24 * i), k = conformer(u, v, cx, .28, i / 3);
+      var op = t < 0 ? i / 3 : Math.max(0, Math.min(1, i / 3 + .12 * Math.sin(t * 1.6 - i))), cx = ax * (.14 + .24 * i), k = conformer(u, v, cx, .28, op);
       if (k) c = k;
       if (i >= 2) [[0, 0], [.03, .022], [.018, -.03]].forEach(function (p) { if (Math.hypot(u - cx - .09 - p[0], v - .25 - p[1]) < .019 * (i - 1) / 2 + .006) c = ORANGE; });
     }
     [[.66, .95, GREEN], [.84, .12, RED]].forEach(function (b) {
-      if (Math.abs(v - b[0]) < .045 && u > .1 && u < ax - .1) c = u < .1 + b[1] * (ax - .2) ? b[2] : [236, 238, 246];
+      if (Math.abs(v - b[0]) < .045 && u > .1 && u < ax - .1) c = u < .1 + b[1] * prog(t, 8, 1.6) * (ax - .2) ? b[2] : [236, 238, 246];
     });
     return c;
+  },
+  // a robot arm reaching for a cup. the world model predicts the gripper's path (cyan dots); the real
+  // path (dark) drifts off it, and the verifier flags the drift (red ring) and stops the motion there
+  openwm: function (u, v, ax, t) {
+    var c = BG1, sx = ax * .2, el = [ax * .34, .36], wr = [ax * .52, .46];
+    if (Math.abs(v - .83) < .007 && u > .06 && u < ax - .06) c = [200, 204, 222];
+    if (Math.abs(u - sx) < .07 && v > .75 && v < .83) c = INK;
+    var cup = Math.abs(u - ax * .82) < .045 && v > .71 && v < .83;
+    if (cup) c = ORANGE;
+    var plan = [wr[0], wr[1], ax * .72, .3, ax * .82, .66], real = [wr[0], wr[1], ax * .7, .44, ax * .92, .62];
+    var p = prog(t, 6, 3.5), march = t < 0 ? 0 : t * 3;
+    if (bezDist(u, v, plan, 0, 1) < .016 * .016 && ((Math.floor((u + v) * 22 - march) % 2) + 2) % 2 === 0) c = [94, 200, 255];
+    if (p > 0 && bezDist(u, v, real, 0, .7 * p) < .008 * .008) c = INK;
+    var f = bez(real, .7 * p), dr = Math.hypot(u - f[0], v - f[1]);
+    if (dr < .02) c = INK;
+    if (p >= 1 && Math.abs(dr - .045 - (t < 0 ? 0 : .008 * Math.sin(t * 6))) < .011) c = RED;
+    [[sx, .75, el[0], el[1], .032], [el[0], el[1], wr[0], wr[1], .026], [wr[0], wr[1], wr[0] + .05, wr[1] - .03, .012], [wr[0], wr[1], wr[0] + .05, wr[1] + .03, .012]]
+      .forEach(function (q) { if (seg(u, v, q[0], q[1], q[2], q[3]) < q[4] * q[4]) c = INK; });
+    if (Math.hypot(u - el[0], v - el[1]) < .03 || Math.hypot(u - sx, v - .75) < .035) c = [94, 200, 255];
+    return c;
+  },
+  // a paper under a magnifier: claims that hold up are marked green, ones that do not are red
+  probix: function (u, v, ax, t) {
+    var c = BG1, x0 = ax * .16, x1 = ax * .64;
+    if (u > x0 && u < x1 && v > .07 && v < .93) {
+      c = Math.min(u - x0, x1 - u, v - .07, .93 - v) < .015 ? [200, 204, 222] : BG1;
+      if (Math.abs(v - .15) < .018 && u > x0 + .05 && u < x0 + .05 + (x1 - x0) * .6) c = INK;
+      for (var r = 0; r < 10; r++) {
+        var lv = .26 + r * .066, len = .55 + hash(r, 5) * .35, bad = r === 3 || r === 7, ok = r === 1 || r === 5 || r === 9;
+        if (Math.abs(v - lv) < .028 && (bad || ok) && u > x0 + .03 && u < x1 - .03) c = bad ? [255, 214, 200] : [205, 240, 220];
+        if (Math.abs(v - lv) < .01 && u > x0 + .05 && u < x0 + .05 + (x1 - x0 - .1) * len) c = bad ? RED : ok ? GREEN : [190, 194, 214];
+      }
+    }
+    var mx = ax * .68, my = t < 0 ? .46 : .3 + .44 * (.5 - .5 * Math.cos(t * .7)), d = Math.hypot(u - mx, v - my);
+    var row = Math.max(0, Math.min(9, Math.round((my - .26) / .066))), st = row === 3 || row === 7 ? RED : row % 4 === 1 ? GREEN : [190, 194, 214];
+    if (d < .15) { c = lerp(c, BG1, .6); if (Math.abs(v - my) < .022 && Math.abs(u - mx) < .11) c = st; if (Math.abs(v - my + .055) < .014 && Math.abs(u - mx) < .09) c = [190, 194, 214]; }
+    if (Math.abs(d - .15) < .016) c = INK;
+    if (seg(u, v, mx + .11, my + .11, mx + .26, my + .3) < .028 * .028) c = INK;
+    return c;
+  },
+  // a dotted globe; lit dots stand for chapters spread across many countries
+  stemise: function (u, v, ax, t) {
+    var cx = ax / 2, cy = .5, R = .42, x = (u - cx) / R, y = (v - cy) / R, r2 = x * x + y * y;
+    if (r2 > 1) return BG1;
+    var c = lerp([246, 248, 254], [232, 236, 250], Math.sqrt(r2)), g = .058, gx = Math.round(u / g) * g, gy = Math.round(v / g) * g;
+    var dxs = (gx - cx) / R, dys = (gy - cy) / R, d2 = dxs * dxs + dys * dys;
+    if (Math.hypot(u - gx, v - gy) < .02 && d2 < 1) { // an even dot grid; each dot is land or sea by its spot on the sphere
+      var lon = Math.atan2(dxs, Math.sqrt(1 - d2)) * 180 / Math.PI + 40 + Math.max(0, t) * 12, lat = Math.asin(dys) * 180 / Math.PI;
+      c = noise(lon / 38 + 3, lat / 30 + 1) > .5 ? (hash(gx * 97, gy * 89) > .82 ? ORANGE : [100, 124, 220]) : [220, 226, 246];
+    }
+    var hub = [cx + .1, cy - .06];
+    [[-.26, -.16], [-.3, .12], [.04, .26], [.26, .2], [-.06, -.3], [.3, -.18]].forEach(function (p, n) {
+      var to = [cx + p[0], cy + p[1]], arc = [hub[0], hub[1], (hub[0] + to[0]) / 2, Math.min(hub[1], to[1]) - .14, to[0], to[1]];
+      if (bezDist(u, v, arc, 0, 1) < .007 * .007) c = [255, 176, 110];
+      if (Math.hypot(u - to[0], v - to[1]) < .022) c = ORANGE;
+      if (t >= 0) { var q = bez(arc, (t * .45 + n * .17) % 1); if (Math.hypot(u - q[0], v - q[1]) < .022) c = WIN; }
+    });
+    if (Math.hypot(u - hub[0], v - hub[1]) < .03) c = RED;
+    if (r2 > .94) c = [170, 180, 225];
+    return c;
+  },
+  // a wall of project tiles in many colours, a few highlighted as winners
+  hackathon: function (u, v, ax, t) {
+    var cols = 14, rows = 10, cw = (ax - .1) / cols, ch = .9 / rows, i = Math.floor((u - .05) / cw), j = Math.floor((v - .05) / ch);
+    if (i < 0 || j < 0 || i >= cols || j >= rows) return BG1;
+    var lx = (u - .05) / cw - i, ly = (v - .05) / ch - j;
+    if (lx < .12 || ly < .12) return BG1;
+    var h = hash(i, j), c = AA[Math.floor(h * 4)], tt = t < 0 ? 99 : t % 7;
+    if (tt < hash(i + 3, j + 5) * 4) return [238, 241, 250];
+    if (h > .93 && tt > 4.5) return lx < .24 || lx > .88 || ly < .24 || ly > .88 ? ORANGE : c;
+    return lerp(c, BG1, hash(j, i) * .5);
   }
 };
-console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && SCENES.seoul(.1, .1, 2.3, 0)[2] > 150 && SCENES.seoul(.1, .95, 2.3, 0)[2] < 150, "dither");
+console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && SCENES.seoul(.1, .1, 2.3, 0)[2] > 150 && SCENES.seoul(.1, .95, 2.3, 0)[2] < 150 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
 
 document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   var scene = SCENES[cv.dataset.scene], ctx = cv.getContext && cv.getContext("2d");
   if (!scene || !ctx) return;
-  var anim = cv.hasAttribute("data-anim") && !calm, W, H, img, start = 0, raf = 0, visible = true;
+  var anim = cv.hasAttribute("data-anim") && !calm, banner = cv.classList.contains("banner"), W, H, img, start = 0, raf = 0, last = 0;
+  var visible = !(anim && "IntersectionObserver" in window); // animated scenes start once scrolled into view
 
   function setup() {
-    W = Math.max(60, Math.round(cv.clientWidth / (anim ? 3 : 2)));
+    W = Math.max(60, Math.round(cv.clientWidth / (banner ? 3 : 2)));
     H = Math.max(40, Math.round(W * cv.clientHeight / Math.max(1, cv.clientWidth)));
     cv.width = W; cv.height = H; img = ctx.createImageData(W, H);
   }
   function frame(now) {
     if (!start) start = now;
-    var t = (now - start) / 1000, ax = W / H, d = img.data;
+    var t = (now - start) / 1000, ax = W / H, d = img.data, st = anim ? t : -1;
     // on load the animated scene resolves from coarse blocks to full detail
     var e = anim ? Math.min(1, t / 1.4) : 1, bs = Math.max(1, Math.round(12 * Math.pow(1 - e, 2.2)));
     for (var y = 0; y < H; y += bs)
       for (var x = 0; x < W; x += bs) {
-        var c = bs > 1 ? scene(Math.min(W - 1, x + (bs >> 1)) / H, Math.min(H - 1, y + (bs >> 1)) / H, ax, t) : null;
+        var c = bs > 1 ? scene(Math.min(W - 1, x + (bs >> 1)) / H, Math.min(H - 1, y + (bs >> 1)) / H, ax, st) : null;
         for (var yy = y; yy < Math.min(H, y + bs); yy++)
           for (var xx = x; xx < Math.min(W, x + bs); xx++) {
-            var b = BAYER[(yy & 3) * 4 + (xx & 3)], k = c || scene(xx / H, yy / H, ax, t), i = (yy * W + xx) * 4;
+            var b = BAYER[(yy & 3) * 4 + (xx & 3)], k = c || scene(xx / H, yy / H, ax, st), i = (yy * W + xx) * 4;
             d[i] = dither(k[0], b); d[i + 1] = dither(k[1], b); d[i + 2] = dither(k[2], b); d[i + 3] = 255;
           }
       }
     ctx.putImageData(img, 0, 0);
   }
-  function loop(now) { frame(now); raf = visible ? requestAnimationFrame(loop) : 0; }
+  // card diagrams redraw at ~25fps; they are heavier per pixel than the banner and need no more
+  function loop(now) { if (banner || now - last > 40) { last = now; frame(now); } raf = visible ? requestAnimationFrame(loop) : 0; }
   function go() { if (!anim) { frame(performance.now()); return; } if (!raf) raf = requestAnimationFrame(loop); }
 
   setup();
@@ -193,5 +276,5 @@ document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   if ("ResizeObserver" in window)
     new ResizeObserver(function () { if (cv.clientWidth === lastW) return; lastW = cv.clientWidth; setup(); if (!anim) go(); }).observe(cv);
   if (anim && "IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) go(); }).observe(cv);
-  go();
+  if (visible) go();
 });
