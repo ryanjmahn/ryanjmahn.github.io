@@ -21,9 +21,9 @@ var CLOUD = [255, 216, 214], SUN = [255, 238, 196], FAR = [168, 160, 214];
 var HILL = [70, 92, 130], HILL2 = [56, 76, 112], TOWER = [236, 236, 246], TOWER2 = [196, 198, 220], WIN = [255, 216, 150];
 var APT = [132, 124, 186], BLD = [92, 94, 156], BLD2 = [112, 106, 172], ROAD = [70, 70, 110], RIVER = [30, 44, 110], DECK = [44, 44, 80];
 // diagram palette
-var BG1 = [255, 255, 255], BG2 = [255, 255, 255], INK = [34, 36, 58], BLUE = [47, 91, 234], BLUE2 = [160, 180, 245];
+var BG1 = [255, 255, 255], INK = [34, 36, 58];
 var RED = [242, 84, 27], GREEN = [40, 180, 120], ORANGE = [255, 150, 60], LAV = [176, 176, 240], DEEP = [74, 84, 196];
-var SKIN1 = [244, 214, 190], SKIN2 = [228, 190, 160], BROWN0 = [60, 36, 30], BROWN1 = [110, 64, 46], BROWN2 = [176, 116, 84];
+var SKIN1 = [244, 214, 190], BROWN0 = [60, 36, 30], BROWN1 = [110, 64, 46], BROWN2 = [176, 116, 84];
 
 // a dermoscopy-style lesion: brown base, pigment network, dark globules, a blue-white veil. dark = darker skin
 function lesion(dx, dy, dark) {

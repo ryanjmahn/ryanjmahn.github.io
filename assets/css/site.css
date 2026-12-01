@@ -38,20 +38,11 @@ p + p { margin-top: 16px; }
 
 ul { margin: 0; padding: 0; list-style: none; }
 li { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-li span, .ttl span, time { color: var(--muted); }
+li span, time { color: var(--muted); }
 time { flex: none; font-variant-numeric: tabular-nums; }
 
-details { border-bottom: 1px solid #eee; }
-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 6px 0; cursor: pointer; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary .ttl::after { content: " +"; color: var(--muted); }
-details[open] summary .ttl::after { content: " −"; }
-summary:hover .ttl { text-decoration: underline; text-underline-offset: 3px; }
-.body { padding-bottom: 12px; }
-.body p + p { margin-top: 8px; }
 .meta, .nums { color: var(--muted); }
 .nums b { color: var(--ink); }
-.more a { margin-right: 14px; }
 
 footer { margin-top: 24px; line-height: 1.4; }
 
