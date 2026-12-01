@@ -30,7 +30,7 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__()
         self.refs, self.h1, self.noalt, self.text = [], 0, 0, []
-        self.title = self.desc = self.redirect = False
+        self.title = self.desc = False
         self.skip = 0
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -39,7 +39,6 @@ class Page(HTMLParser):
         if tag == "img" and "alt" not in a: self.noalt += 1
         if tag == "title": self.title = True
         if tag == "meta" and a.get("name") == "description" and a.get("content"): self.desc = True
-        if tag == "meta" and a.get("http-equiv") == "refresh": self.redirect = True
         for k in ("href", "src"):
             if a.get(k): self.refs.append(a[k])
     def handle_endtag(self, tag):
@@ -68,7 +67,6 @@ def crawl(base):
 
 def static_checks(pages):
     for path, p in pages:
-        if p.redirect: continue
         if p.h1 != 1: errors.append(f"{path}: {p.h1} h1s")
         if p.noalt: errors.append(f"{path}: {p.noalt} img without alt")
         if not p.title: errors.append(f"{path}: no <title>")
@@ -115,7 +113,7 @@ NOINDEX = {"/404.html"}
 if __name__ == "__main__":
     base = serve()
     pages = crawl(base)
-    real = [path for path, p in pages if not p.redirect]
+    real = [path for path, _ in pages]
     real += [p for p in NOINDEX if p not in real]
     for extra in NOINDEX:
         pg = Page(); pg.feed(open(os.path.join(ROOT, extra.lstrip("/"))).read()); pages.append((extra, pg))
