@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Research · Ryan Ahn</title>
+<meta name="description" content="Research by Ryan Ahn: evaluation reliability in protein ML, data readiness in medical imaging benchmarks, and benchmark design in cryptic pocket prediction." />
+<link rel="canonical" href="https://ryanjmahn.github.io/research/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Ryan Ahn" />
+<meta property="og:title" content="Research · Ryan Ahn" />
+<meta property="og:description" content="Research by Ryan Ahn: evaluation reliability in protein ML, data readiness in medical imaging benchmarks, and benchmark design in cryptic pocket prediction." />
+<meta property="og:url" content="https://ryanjmahn.github.io/research/" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#FFFFFF" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="stylesheet" href="/assets/css/site.css?v=77" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <p class="name"><a href="/">Ryan Ahn</a></p>
+  <nav aria-label="Links">
+    <a href="https://github.com/ryanjmahn" target="_blank" rel="noreferrer" aria-label="GitHub">[gh]</a>
+    <a href="https://www.linkedin.com/in/ryan-ahn-57b570440/" target="_blank" rel="noreferrer" aria-label="LinkedIn">[li]</a>
+    <a href="mailto:ryanjmahn1@gmail.com" aria-label="Email">[@]</a>
+  </nav>
+</header>
+<nav class="tabs" aria-label="Pages"><a href="/">Home</a><a href="/builds/">Builds</a><a href="/initiatives/">Initiatives</a><a href="/research/" aria-current="page">Research</a></nav>
+
+<main id="main">
+  <section aria-labelledby="h-research">
+    <h1 id="h-research">Research</h1>
+    <p class="lede">My research asks when the tools scientists rely on can actually be trusted.</p>
+    <article class="card" id="contaminated-ancestors">
+      <div class="card-text">
+        <h2>Evaluation Reliability in Protein ML</h2>
+        <p class="meta">Co-author · NeurIPS 2026 · Trust-AI-Eval (TAE) workshop · 2026</p>
+        <p>Built a ProteinMPNN-based tool to flag errors in reconstructed ancient proteins, stress-tested it across 120+ trials on 40 protein families, and turned what broke into a reference checklist other labs can use to audit their own evaluations.</p>
+        <p class="nums"><b>36 of 40</b> errors caught by plain text-matching, <b>11</b> by our AI · <b>7</b> flaws in our own evaluation · an <b>11-point</b> checklist so other labs catch theirs</p>
+      </div>
+      <div class="card-fig">
+        <canvas data-scene="protein" role="img" aria-label="A phylogenetic tree feeding a sequence alignment; three residues in the reconstructed ancestor row are flagged in red"></canvas>
+        <p class="caption">A tree of living sequences feeds the reconstructed ancestor (top row). Red marks the residues flagged as errors.</p>
+        <div class="cta"><a class="pill" href="https://neurips.cc/virtual/2026/loc/sydney/178278" target="_blank" rel="noreferrer">paper ↗</a> <a class="pill" href="https://github.com/ryanjmahn/ProteinMPNN-Extension" target="_blank" rel="noreferrer">repo ↗</a></div>
+      </div>
+    </article>
+    <article class="card" id="cartographic">
+      <div class="card-text">
+        <h2>Data Readiness in Medical Imaging Benchmarks</h2>
+        <p class="meta">Co-author · NeurIPS 2026 · AI Data Readiness for Scientific Discovery (AIDaR) workshop · 2026</p>
+        <p>Audited DermaMNIST, a widely used medical AI benchmark, and showed its 28×28 downsampling erases 4 of 5 diagnostic patterns of skin cancer, and does so unevenly across skin tones. Built a higher-fidelity format that preserves them.</p>
+        <p class="nums"><b>4 of 5</b> diagnostic patterns erased at 224×224 → 28×28 · <b>~80%</b> of detail kept instead of a third · skin-tone gap cut <b>52%</b></p>
+      </div>
+      <div class="card-fig">
+        <canvas data-scene="derma" role="img" aria-label="Skin cancer images on light and dark skin at full resolution, and the same images downsampled to coarse blocks where the diagnostic patterns wash out"></canvas>
+        <p class="caption">Light and dark skin, full resolution vs. 28×28. Downsampling washes out the diagnostic patterns, more so on darker skin.</p>
+        <div class="cta"><a class="pill" href="https://neurips.cc/virtual/2026/loc/paris/162359" target="_blank" rel="noreferrer">paper ↗</a> <a class="pill" href="https://github.com/ryanjmahn/DermaMNIST-Extension" target="_blank" rel="noreferrer">repo ↗</a></div>
+      </div>
+    </article>
+    <article class="card" id="kras">
+      <div class="card-text">
+        <h2>Benchmark Design in Cryptic Pocket Prediction</h2>
+        <p class="meta">Sole author · w/ Prof. Se-Jin Hwang · under review at the Columbia Junior Science Journal · 2026</p>
+        <p>Benchmarked three pocket-detection tools on the Switch-II cryptic pocket of KRAS G12D, using a 24-conformer normal-mode ladder built from the crystal structure. The one designed specifically for cryptic pockets placed last. Scaled the study to 218 targets to ask when a prediction is worth believing.</p>
+        <p class="nums"><b>0.95</b> MCC for the simplest tool vs <b>0.12</b> for the specialist · scaled to <b>218</b> proteins · a trust rule right <b>75%</b> of the time against <b>37%</b> overall</p>
+      </div>
+      <div class="card-fig">
+        <canvas data-scene="pocket" role="img" aria-label="A ladder of protein conformers with a cryptic pocket opening step by step, and bars comparing MCC 0.95 for the simplest tool with 0.12 for the specialist"></canvas>
+        <p class="caption">Conformers as the cryptic pocket opens. Bars: MCC 0.95 for the simplest tool vs. 0.12 for the specialist.</p>
+        <div class="cta"><a class="pill" href="/assets/papers/kras-g12d-switch-ii-benchmark.pdf">paper ↗</a> <a class="pill" href="https://github.com/ryanjmahn/KRAS-G12D-SIIP-Benchmark" target="_blank" rel="noreferrer">repo ↗</a></div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>
+  <p>If you'd like to collaborate, reach out:<br />
+  <a href="mailto:ryanjmahn1@gmail.com">ryanjmahn1@gmail.com</a></p>
+</footer>
+<script src="/assets/js/dither.js?v=10" defer></script>
+</body>
+</html>
