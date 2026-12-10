@@ -29,14 +29,14 @@ function loadLogo(f, done) {
   im.src = "/assets/img/logos/" + f;
 }
 // a logo turning gently on its vertical axis with a passing sheen; null where the logo is blank
-function spinLogo(f, u, v, cx, size, t, phase) {
+function spinLogo(f, u, v, cx, size, t, phase, noSheen) {
   var px = LOGOS[f]; if (!px) return null;
   var a = t < 0 ? 0 : .55 * Math.sin(t * .8 + phase), k = Math.cos(a), x = (u - cx) / (size * k) + .5, y = (v - .5) / size + .5;
   if (x < 0 || x >= 1 || y < 0 || y >= 1) return null;
   var i = (Math.floor(y * LOGO_N) * LOGO_N + Math.floor(x * LOGO_N)) * 4, c = [px[i], px[i + 1], px[i + 2]];
   if (px[i + 3] < 80 || c[0] + c[1] + c[2] > 735) return null;
   c = lerp(c, INK, (1 - k) * 1.4); // turned away from the viewer reads darker
-  if (Math.abs(x + y * .4 - .7 + a * 1.2) < .05) c = lerp(c, BG1, .45);
+  if (!noSheen && Math.abs(x + y * .4 - .7 + a * 1.2) < .05) c = lerp(c, BG1, .45);
   return c;
 }
 var RED = [242, 84, 27], GREEN = [40, 180, 120], ORANGE = [255, 150, 60], LAV = [176, 176, 240], DEEP = [74, 84, 196];
@@ -212,7 +212,7 @@ var SCENES = {
   stemise: function (u, v, ax, t) { return spinLogo("stemise.png", u, v, ax / 2, 1.2, t, 0) || BG1; },
   // the two hackathons' logos side by side, turning out of step
   hackathon: function (u, v, ax, t) {
-    return spinLogo("dsh.png", u, v, ax * .27, .5, t, 0) || spinLogo("univabio.svg", u, v, ax * .73, .42, t, 1.6) || BG1;
+    return spinLogo("dsh.png", u, v, ax * .27, .5, t, 0) || spinLogo("univabio.svg", u, v, ax * .73, .42, t, 1.6, true) /* sheen reads as a stripe on its dark tile */ || BG1;
   }
 };
 console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && SCENES.aibio(.03, .03, 2.4, 0)[0] < 60 && SCENES.aibio(2.4 * .56 + 2.4 * .4, .5, 2.4, 0)[0] > 200 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
