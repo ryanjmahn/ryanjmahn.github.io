@@ -15,13 +15,30 @@ function noise(x, y) {
   return a + (b - a) * s + (c - a) * t + (a - b - c + d) * s * t;
 }
 
-// seoul at dusk: warm sky, namsan and n seoul tower, the city, and the han river (hangang) below
-var SKY = [[58, 92, 190], [96, 140, 230], [170, 190, 250], [255, 196, 200], [255, 222, 182]];
-var CLOUD = [255, 216, 214], SUN = [255, 238, 196], FAR = [168, 160, 214];
-var HILL = [70, 92, 130], HILL2 = [56, 76, 112], TOWER = [236, 236, 246], TOWER2 = [196, 198, 220], WIN = [255, 216, 150];
-var APT = [132, 124, 186], BLD = [92, 94, 156], BLD2 = [112, 106, 172], ROAD = [70, 70, 110], RIVER = [30, 44, 110], DECK = [44, 44, 80];
+// ai x bio banner: a turning dna double helix whose strands feed a small neural network
+var NAVY0 = [16, 20, 46], NAVY1 = [44, 42, 104], STRAND = [130, 210, 255], STRAND2 = [70, 96, 180];
+var BASES = [[40, 200, 130], [255, 150, 60], [255, 110, 150], [176, 176, 240]], NODE = [255, 216, 150], EDGE = [78, 86, 160], PULSE = [255, 244, 214];
 // diagram palette
 var BG1 = [255, 255, 255], INK = [34, 36, 58];
+// logo pixels for the logo scenes, loaded only on pages that draw one
+var LOGO_N = 128, LOGOS = {}, SCENE_LOGOS = { stemise: ["stemise.png"], hackathon: ["dsh.png", "univabio.svg"] };
+function loadLogo(f, done) {
+  if (LOGOS[f]) return done();
+  var im = new Image();
+  im.onload = function () { var c = document.createElement("canvas"); c.width = c.height = LOGO_N; var x = c.getContext("2d"); x.drawImage(im, 0, 0, LOGO_N, LOGO_N); LOGOS[f] = x.getImageData(0, 0, LOGO_N, LOGO_N).data; done(); };
+  im.src = "/assets/img/logos/" + f;
+}
+// a logo turning gently on its vertical axis with a passing sheen; null where the logo is blank
+function spinLogo(f, u, v, cx, size, t, phase) {
+  var px = LOGOS[f]; if (!px) return null;
+  var a = t < 0 ? 0 : .55 * Math.sin(t * .8 + phase), k = Math.cos(a), x = (u - cx) / (size * k) + .5, y = (v - .5) / size + .5;
+  if (x < 0 || x >= 1 || y < 0 || y >= 1) return null;
+  var i = (Math.floor(y * LOGO_N) * LOGO_N + Math.floor(x * LOGO_N)) * 4, c = [px[i], px[i + 1], px[i + 2]];
+  if (px[i + 3] < 80 || c[0] + c[1] + c[2] > 735) return null;
+  c = lerp(c, INK, (1 - k) * 1.4); // turned away from the viewer reads darker
+  if (Math.abs(x + y * .4 - .7 + a * 1.2) < .05) c = lerp(c, BG1, .45);
+  return c;
+}
 var RED = [242, 84, 27], GREEN = [40, 180, 120], ORANGE = [255, 150, 60], LAV = [176, 176, 240], DEEP = [74, 84, 196];
 var SKIN1 = [244, 214, 190], BROWN0 = [60, 36, 30], BROWN1 = [110, 64, 46], BROWN2 = [176, 116, 84];
 
@@ -59,7 +76,6 @@ function conformer(u, v, cx, cy, open) {
 }
 // loop progress 0..1 over the first dur seconds of each period; t < 0 means a still frame, shown finished
 function prog(t, period, dur) { return t < 0 ? 1 : Math.min(1, (t % period) / dur); }
-function rainbow(h) { h *= 2 * Math.PI; return [150 + 105 * Math.cos(h), 150 + 105 * Math.cos(h - 2.1), 150 + 105 * Math.cos(h - 4.2)]; }
 
 // quadratic bezier point, and squared distance from (u, v) to the curve over t in [t0, t1]
 function bez(p, t) { var m = 1 - t; return [m * m * p[0] + 2 * m * t * p[2] + t * t * p[4], m * m * p[1] + 2 * m * t * p[3] + t * t * p[5]]; }
@@ -68,50 +84,37 @@ function bezDist(u, v, p, t0, t1) {
   for (var i = 0; i <= 40; i++) { var q = bez(p, t0 + (t1 - t0) * i / 40), d = (u - q[0]) * (u - q[0]) + (v - q[1]) * (v - q[1]); if (d < best) best = d; }
   return best;
 }
-var WL = .675, DECKV = .79; // hangang waterline and the bridge deck
-// everything above the water: sky, clouds, bukhansan, namsan with the tower, apartments and towers, the riverside road
-function skyline(u, v, ax, t) {
-  var cx = ax / 2, x = u - cx, c = ramp(SKY, v / .68), sd = Math.hypot(x - .9, v - .56);
-  c = sd < .06 ? SUN : lerp(c, SUN, Math.max(0, .3 - sd));
-  var th = .6 + v * .3, n = .6 * noise((u + t * .015) * 2.2, v * 7) + .4 * noise((u + t * .03) * 5, v * 16);
-  if (v < .4 && n > th) c = lerp(c, CLOUD, Math.min(1, (n - th) * 8));
-  if (v > .56 - .05 * Math.sin(u * 2.1 + 2) - .02 * Math.sin(u * 7.3)) c = FAR; // bukhansan, far behind
-  var tx = x + .35, dx = Math.abs(tx), onHill = v > .655 - .215 * Math.exp(-tx * tx / .1) - .008 * Math.sin(u * 13);
-  if (onHill) { var hh = hash(Math.floor(u * 90), Math.floor(v * 90)); c = hh > .985 ? WIN : hh > .8 ? HILL2 : HILL; }
-  // n seoul tower: antenna, observation pod with a lit window band, tapering shaft, blinking beacon
-  if (v > .19 && v < .27 && dx < .005) c = TOWER2;
-  if (v > .27 && v < .46 && dx < .011 + (v - .27) * .06 && !onHill) c = TOWER;
-  if (v > .3 && v < .345 && dx < .036) c = v > .316 && v < .328 ? WIN : TOWER;
-  if (v > .178 && v < .192 && dx < .008 && Math.sin(t * 3) > 0) c = RED;
-  // back row: long apartment slabs with even window grids. front row: mixed blocks, taller toward the right
-  var low = dx < .2 ? .55 : dx < .4 ? .8 : 1, cell = Math.floor(u / .09), h = (.035 + hash(cell, 1) * .04) * low;
-  if (v > .66 - h - .012 && v < .66 && (u / .09) % 1 < .85) {
-    c = APT;
-    if ((u / .01) % 1 < .5 && (v / .012) % 1 < .5 && hash(Math.floor(u / .01), Math.floor(v / .012)) > .3) c = WIN;
-  }
-  cell = Math.floor(u / .032);
-  h = (.02 + hash(cell, 2) * .045 + (x > .25 && hash(cell, 7) > .45 ? hash(cell, 8) * .1 : 0)) * low;
-  if (v > .66 - h && v < .66) {
-    c = hash(cell, 3) > .5 ? BLD : BLD2;
-    if ((u / .008) % 1 < .5 && (v / .012) % 1 < .5 && hash(Math.floor(u / .008), Math.floor(v / .012) + Math.floor(t * .3 + hash(cell, 9) * 5)) > .6) c = WIN;
-  }
-  if (v >= .66) c = Math.floor(u * 60) % 4 ? ROAD : WIN; // riverside road lights
-  return c;
-}
-
 // each scene maps (u, v) to a colour: v runs 0..1 top to bottom, u runs 0..ax (the aspect ratio)
 var SCENES = {
-  seoul: function (u, v, ax, t) {
-    if (v < WL) return skyline(u, v, ax, t);
-    // hangang mirrors the skyline, rippling more and darkening with depth
-    var dp = v - WL, ru = u + Math.sin(v * 140 - t * 2.4) * .004 * (1 + dp * 10);
-    var c = lerp(skyline(ru, WL - .002 - dp * 1.15, ax, t), RIVER, Math.min(.85, .4 + dp * 1.6));
-    // a banpo-style bridge: lit deck, piers, and the moonlight rainbow fountain arcing down to the water
-    if (v > DECKV && v < DECKV + .012) return Math.floor(u * 40) % 3 ? DECK : WIN;
-    if (v >= DECKV + .012 && v < .95 && ((u + .02) % .22) < .014) return DECK;
-    if (v > DECKV + .012 && v < DECKV + .09) {
-      var k = (u % .028) / .028, fv = DECKV + .012 + k * k * .075;
-      if (Math.abs(v - fv) < .007) c = lerp(c, rainbow(u * .8 - t * .25), .85);
+  aibio: function (u, v, ax, t) {
+    var c = lerp(NAVY0, NAVY1, v * .6 + .25 * Math.sin(u * 1.3)), tt = Math.max(0, t), end = ax * .56;
+    if ((u * 36) % 1 < .14 && (v * 36) % 1 < .14) c = lerp(c, STRAND2, .35); // faint lab-screen grid
+    if (u < end) {
+      var th = u * 11.4 + tt * 1.2, s = Math.sin(th), y1 = .5 + .22 * s, y2 = .5 - .22 * s, front = Math.cos(th) > 0;
+      var ri = Math.floor(u / .06);
+      if ((u / .06) % 1 < .22 && v > Math.min(y1, y2) && v < Math.max(y1, y2)) { // base-pair rungs, complementary colours
+        var b = Math.floor(hash(ri, 4) * 4), top = v < .5 === s < 0;
+        c = lerp(BASES[top ? b : 3 - b], NAVY0, .25);
+      }
+      var back = front ? y2 : y1, fr = front ? y1 : y2;
+      if (Math.abs(v - back) < .022) c = STRAND2;
+      if (Math.abs(v - fr) < .028) c = STRAND;
+    }
+    // network: three layers after the helix; signals travel the edges left to right
+    var L = [4, 6, 3], X = [end + ax * .08, end + ax * .24, end + ax * .4], ny = function (i, j) { return .5 + (j - (L[i] - 1) / 2) * (L[i] > 4 ? .14 : .18); };
+    if (u > end - .02) {
+      var segs = [];
+      for (var j = 0; j < L[0]; j++) segs.push([end, .5, X[0], ny(0, j)]);
+      for (var i = 0; i < 2; i++) for (var a = 0; a < L[i]; a++) for (var bb = 0; bb < L[i + 1]; bb++) segs.push([X[i], ny(i, a), X[i + 1], ny(i + 1, bb)]);
+      segs.forEach(function (q, n) {
+        if (seg(u, v, q[0], q[1], q[2], q[3]) < .0045 * .0045) c = EDGE;
+        if (t >= 0 && hash(n, 3) > .55) { var k = (tt * .45 + hash(n, 9)) % 1, px = q[0] + (q[2] - q[0]) * k, py = q[1] + (q[3] - q[1]) * k; if (Math.hypot(u - px, v - py) < .014) c = PULSE; }
+      });
+      for (var i = 0; i < 3; i++) for (var j = 0; j < L[i]; j++) {
+        var d = Math.hypot(u - X[i], v - ny(i, j));
+        if (d < .05) c = lerp(c, NODE, .25);
+        if (d < .032) c = i === 2 && Math.sin(tt * 2 + j) > .6 ? PULSE : NODE;
+      }
     }
     return c;
   },
@@ -205,40 +208,14 @@ var SCENES = {
     if (seg(u, v, mx + .11, my + .11, mx + .26, my + .3) < .028 * .028) c = INK;
     return c;
   },
-  // a dotted globe; lit dots stand for chapters spread across many countries
-  stemise: function (u, v, ax, t) {
-    var cx = ax / 2, cy = .5, R = .42, x = (u - cx) / R, y = (v - cy) / R, r2 = x * x + y * y;
-    if (r2 > 1) return BG1;
-    var c = lerp([246, 248, 254], [232, 236, 250], Math.sqrt(r2)), g = .058, gx = Math.round(u / g) * g, gy = Math.round(v / g) * g;
-    var dxs = (gx - cx) / R, dys = (gy - cy) / R, d2 = dxs * dxs + dys * dys;
-    if (Math.hypot(u - gx, v - gy) < .02 && d2 < 1) { // an even dot grid; each dot is land or sea by its spot on the sphere
-      var lon = Math.atan2(dxs, Math.sqrt(1 - d2)) * 180 / Math.PI + 40 + Math.max(0, t) * 12, lat = Math.asin(dys) * 180 / Math.PI;
-      c = noise(lon / 38 + 3, lat / 30 + 1) > .5 ? (hash(gx * 97, gy * 89) > .82 ? ORANGE : [100, 124, 220]) : [220, 226, 246];
-    }
-    var hub = [cx + .1, cy - .06];
-    [[-.26, -.16], [-.3, .12], [.04, .26], [.26, .2], [-.06, -.3], [.3, -.18]].forEach(function (p, n) {
-      var to = [cx + p[0], cy + p[1]], arc = [hub[0], hub[1], (hub[0] + to[0]) / 2, Math.min(hub[1], to[1]) - .14, to[0], to[1]];
-      if (bezDist(u, v, arc, 0, 1) < .007 * .007) c = [255, 176, 110];
-      if (Math.hypot(u - to[0], v - to[1]) < .022) c = ORANGE;
-      if (t >= 0) { var q = bez(arc, (t * .45 + n * .17) % 1); if (Math.hypot(u - q[0], v - q[1]) < .022) c = WIN; }
-    });
-    if (Math.hypot(u - hub[0], v - hub[1]) < .03) c = RED;
-    if (r2 > .94) c = [170, 180, 225];
-    return c;
-  },
-  // a wall of project tiles in many colours, a few highlighted as winners
+  // the STEMise logo, dithered and turning (the png has ~15% padding, hence the oversize)
+  stemise: function (u, v, ax, t) { return spinLogo("stemise.png", u, v, ax / 2, 1.2, t, 0) || BG1; },
+  // the two hackathons' logos side by side, turning out of step
   hackathon: function (u, v, ax, t) {
-    var cols = 14, rows = 10, cw = (ax - .1) / cols, ch = .9 / rows, i = Math.floor((u - .05) / cw), j = Math.floor((v - .05) / ch);
-    if (i < 0 || j < 0 || i >= cols || j >= rows) return BG1;
-    var lx = (u - .05) / cw - i, ly = (v - .05) / ch - j;
-    if (lx < .12 || ly < .12) return BG1;
-    var h = hash(i, j), c = AA[Math.floor(h * 4)], tt = t < 0 ? 99 : t % 7;
-    if (tt < hash(i + 3, j + 5) * 4) return [238, 241, 250];
-    if (h > .93 && tt > 4.5) return lx < .24 || lx > .88 || ly < .24 || ly > .88 ? ORANGE : c;
-    return lerp(c, BG1, hash(j, i) * .5);
+    return spinLogo("dsh.png", u, v, ax * .27, .5, t, 0) || spinLogo("univabio.svg", u, v, ax * .73, .42, t, 1.6) || BG1;
   }
 };
-console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && SCENES.seoul(.1, .1, 2.3, 0)[2] > 150 && SCENES.seoul(.1, .95, 2.3, 0)[2] < 150 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
+console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && SCENES.aibio(.03, .03, 2.4, 0)[0] < 60 && SCENES.aibio(2.4 * .56 + 2.4 * .4, .5, 2.4, 0)[0] > 200 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
 
 document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   var scene = SCENES[cv.dataset.scene], ctx = cv.getContext && cv.getContext("2d");
@@ -272,6 +249,7 @@ document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   function go() { if (!anim) { frame(performance.now()); return; } if (!raf) raf = requestAnimationFrame(loop); }
 
   setup();
+  (SCENE_LOGOS[cv.dataset.scene] || []).forEach(function (f) { loadLogo(f, function () { if (!anim) go(); }); });
   var lastW = cv.clientWidth;
   if ("ResizeObserver" in window)
     new ResizeObserver(function () { if (cv.clientWidth === lastW) return; lastW = cv.clientWidth; setup(); if (!anim) go(); }).observe(cv);
