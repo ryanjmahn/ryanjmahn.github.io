@@ -134,24 +134,30 @@ var SCENES = {
     });
     return c;
   },
-  // a robot arm reaching for a cup. the world model predicts the gripper's path (cyan dots); the real
-  // path (dark) drifts off it, and the verifier flags the drift (red ring) and stops the motion there
+  // wm x bio: a filmstrip of a dividing cell. the first two frames are observed; past the red "now" line
+  // the world model rolls the cell forward and its predicted frames are drawn in cyan
   openwm: function (u, v, ax, t) {
-    var c = BG1, sx = ax * .2, el = [ax * .34, .36], wr = [ax * .52, .46];
-    if (Math.abs(v - .83) < .007 && u > .06 && u < ax - .06) c = [200, 204, 222];
-    if (Math.abs(u - sx) < .07 && v > .75 && v < .83) c = INK;
-    var cup = Math.abs(u - ax * .82) < .045 && v > .71 && v < .83;
-    if (cup) c = ORANGE;
-    var plan = [wr[0], wr[1], ax * .72, .3, ax * .82, .66], real = [wr[0], wr[1], ax * .7, .44, ax * .92, .62];
-    var p = prog(t, 6, 3.5), march = t < 0 ? 0 : t * 3;
-    if (bezDist(u, v, plan, 0, 1) < .016 * .016 && ((Math.floor((u + v) * 22 - march) % 2) + 2) % 2 === 0) c = [94, 200, 255];
-    if (p > 0 && bezDist(u, v, real, 0, .7 * p) < .008 * .008) c = INK;
-    var f = bez(real, .7 * p), dr = Math.hypot(u - f[0], v - f[1]);
-    if (dr < .02) c = INK;
-    if (p >= 1 && Math.abs(dr - .045 - (t < 0 ? 0 : .008 * Math.sin(t * 6))) < .011) c = RED;
-    [[sx, .75, el[0], el[1], .032], [el[0], el[1], wr[0], wr[1], .026], [wr[0], wr[1], wr[0] + .05, wr[1] - .03, .012], [wr[0], wr[1], wr[0] + .05, wr[1] + .03, .012]]
-      .forEach(function (q) { if (seg(u, v, q[0], q[1], q[2], q[3]) < q[4] * q[4]) c = INK; });
-    if (Math.hypot(u - el[0], v - el[1]) < .03 || Math.hypot(u - sx, v - .75) < .035) c = [94, 200, 255];
+    var fw = (ax - .12) / 4, i = Math.floor((u - .06) / fw), base = t < 0 ? .35 : (t * .09) % 1;
+    if (Math.abs(u - (.06 + 2 * fw)) < .006 && v > .16 && v < .84 && (v * 30) % 1 < .6) return RED;
+    if (i < 0 || i > 3 || v < .24 || v > .76) {
+      if (v > .84 && v < .87 && u > .06 + 2 * fw + .02 && u < ax - .1) return [150, 220, 245]; // timeline arrow into the predicted future
+      if (u > ax - .12 && u < ax - .06 && Math.abs(v - .855) < (ax - .06 - u) * .7) return [150, 220, 245];
+      return BG1;
+    }
+    var pred = i >= 2, cx = .06 + fw * (i + .5), dx = (u - cx) / 1.15, dy = (v - .5) / 1.15, fx = (u - .06) / fw - i;
+    if (fx < .05 || fx > .95) return BG1;
+    var c = pred ? [238, 250, 255] : [248, 246, 252];
+    var ph = (base + i * .2) % 1, sep = .05 * Math.min(1, Math.max(0, (ph - .2) / .6)), r = .085 - .015 * ph;
+    var f = Math.exp(-((dx - sep) * (dx - sep) + dy * dy * 1.3) / (r * r)) + Math.exp(-((dx + sep) * (dx + sep) + dy * dy * 1.3) / (r * r)); // metaball pinches as it divides
+    var n1 = Math.hypot(dx - sep * 1.05, dy) < .026, n2 = Math.hypot(dx + sep * 1.05, dy) < .026;
+    if (pred) {
+      if (Math.abs(f - .5) < .09) c = [40, 170, 230];
+      else if (f > .5) c = (n1 || n2) ? [90, 200, 240] : hash(Math.floor(u * 70), Math.floor(v * 70)) > .8 ? [170, 225, 248] : [215, 242, 252];
+    } else if (f > .5) {
+      c = Math.abs(f - .5) < .09 ? [214, 84, 128] : lerp([255, 214, 222], [255, 186, 200], Math.min(1, f - .5));
+      if (n1 || n2) c = [120, 82, 200];
+      else if (hash(Math.floor(u * 70), Math.floor(v * 70)) > .9) c = [236, 140, 170];
+    }
     return c;
   },
   // a paper under a magnifier: claims that hold up are marked green, ones that do not are red
