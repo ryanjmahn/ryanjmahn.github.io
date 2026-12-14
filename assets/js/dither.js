@@ -15,9 +15,6 @@ function noise(x, y) {
   return a + (b - a) * s + (c - a) * t + (a - b - c + d) * s * t;
 }
 
-// ai x bio banner: a turning dna double helix whose strands feed a small neural network
-var NAVY0 = [16, 20, 46], NAVY1 = [44, 42, 104], STRAND = [130, 210, 255], STRAND2 = [70, 96, 180];
-var BASES = [[40, 200, 130], [255, 150, 60], [255, 110, 150], [176, 176, 240]], NODE = [255, 216, 150], EDGE = [78, 86, 160], PULSE = [255, 244, 214];
 // diagram palette
 var BG1 = [255, 255, 255], INK = [34, 36, 58];
 // logo pixels for the logo scenes, loaded only on pages that draw one
@@ -86,38 +83,6 @@ function bezDist(u, v, p, t0, t1) {
 }
 // each scene maps (u, v) to a colour: v runs 0..1 top to bottom, u runs 0..ax (the aspect ratio)
 var SCENES = {
-  aibio: function (u, v, ax, t) {
-    var c = lerp(NAVY0, NAVY1, v * .6 + .25 * Math.sin(u * 1.3)), tt = Math.max(0, t), end = ax * .56;
-    if ((u * 36) % 1 < .14 && (v * 36) % 1 < .14) c = lerp(c, STRAND2, .35); // faint lab-screen grid
-    if (u < end) {
-      var th = u * 11.4 + tt * 1.2, s = Math.sin(th), y1 = .5 + .22 * s, y2 = .5 - .22 * s, front = Math.cos(th) > 0;
-      var ri = Math.floor(u / .06);
-      if ((u / .06) % 1 < .22 && v > Math.min(y1, y2) && v < Math.max(y1, y2)) { // base-pair rungs, complementary colours
-        var b = Math.floor(hash(ri, 4) * 4), top = v < .5 === s < 0;
-        c = lerp(BASES[top ? b : 3 - b], NAVY0, .25);
-      }
-      var back = front ? y2 : y1, fr = front ? y1 : y2;
-      if (Math.abs(v - back) < .022) c = STRAND2;
-      if (Math.abs(v - fr) < .028) c = STRAND;
-    }
-    // network: three layers after the helix; signals travel the edges left to right
-    var L = [4, 6, 3], X = [end + ax * .08, end + ax * .24, end + ax * .4], ny = function (i, j) { return .5 + (j - (L[i] - 1) / 2) * (L[i] > 4 ? .14 : .18); };
-    if (u > end - .02) {
-      var segs = [];
-      for (var j = 0; j < L[0]; j++) segs.push([end, .5, X[0], ny(0, j)]);
-      for (var i = 0; i < 2; i++) for (var a = 0; a < L[i]; a++) for (var bb = 0; bb < L[i + 1]; bb++) segs.push([X[i], ny(i, a), X[i + 1], ny(i + 1, bb)]);
-      segs.forEach(function (q, n) {
-        if (seg(u, v, q[0], q[1], q[2], q[3]) < .0045 * .0045) c = EDGE;
-        if (t >= 0 && hash(n, 3) > .55) { var k = (tt * .45 + hash(n, 9)) % 1, px = q[0] + (q[2] - q[0]) * k, py = q[1] + (q[3] - q[1]) * k; if (Math.hypot(u - px, v - py) < .014) c = PULSE; }
-      });
-      for (var i = 0; i < 3; i++) for (var j = 0; j < L[i]; j++) {
-        var d = Math.hypot(u - X[i], v - ny(i, j));
-        if (d < .05) c = lerp(c, NODE, .25);
-        if (d < .032) c = i === 2 && Math.sin(tt * 2 + j) > .6 ? PULSE : NODE;
-      }
-    }
-    return c;
-  },
   // ancestral reconstruction: a tree of living sequences feeding a reconstructed ancestor (top row).
   // three ancestor residues disagree with what the evidence supports; the checker flags those columns in red
   protein: function (u, v, ax, t) {
@@ -215,7 +180,7 @@ var SCENES = {
     return spinLogo("dsh.png", u, v, ax * .27, .5, t, 0) || spinLogo("univabio.svg", u, v, ax * .73, .42, t, 1.6, true) /* sheen reads as a stripe on its dark tile */ || BG1;
   }
 };
-console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && SCENES.aibio(.03, .03, 2.4, 0)[0] < 60 && SCENES.aibio(2.4 * .56 + 2.4 * .4, .5, 2.4, 0)[0] > 200 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
+console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
 
 document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   var scene = SCENES[cv.dataset.scene], ctx = cv.getContext && cv.getContext("2d");
