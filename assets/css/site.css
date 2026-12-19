@@ -85,5 +85,3 @@ main { counter-reset: fig; }
 .rec.in li { border-bottom-color: #eee; transition-property: opacity, transform, border-color; }
 .logo { width: 1em; height: 1em; margin: 0 .3em 0 .1em; border-radius: 3px; object-fit: contain; vertical-align: -.15em; }
 :is(a, b, span):has(> .logo) { white-space: nowrap; }
-.cv li + li { margin-top: 14px; }
-@media print { body { margin: 0 auto; } .skip, .tabs { display: none; } .cv li { break-inside: avoid; } .cv h2 { margin-top: 18px; break-after: avoid; } }
