@@ -91,3 +91,7 @@ main { counter-reset: fig; }
 /* dark logos vanish on the black page, so they sit on a small white chip */
 .logo:is([src*="neurips"], [src*="openwm"], [src*="probix"], [src*="citadel"]) { background: #fff; padding: 1px; }
 
+/* home: the ascii helix, and a soft page fade-in */
+.helix { margin: 0 0 28px; font: 5px/1 "Courier New", Courier, monospace; letter-spacing: .5px; overflow: hidden; cursor: pointer; color: transparent; background: linear-gradient(100deg, #fff 20%, #8a8a8a 60%, #fff 95%); -webkit-background-clip: text; background-clip: text; user-select: none; }
+@media (prefers-reduced-motion: no-preference) { header ~ main { animation: fade-in 1.2s ease both; } }
+@keyframes fade-in { from { opacity: 0; } }
