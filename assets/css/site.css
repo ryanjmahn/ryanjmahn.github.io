@@ -1,13 +1,13 @@
 /* dark theme: near-black page, white 14px system sans, 1.7 line height, white underlined links.
-   layout: a fixed sidebar on the left, content on the right; a mint accent for the bio drawings */
+   layout: a fixed sidebar on the left, content on the right; white accents, no colour */
 :root {
   --paper: #0a0a0a;
   --ink: #fff;
   --muted: rgba(255, 255, 255, .55);
   --link: #fff;
   --line: #222;
-  --accent: #9fe3c2;
-  --pen: #dfe9e3;
+  --accent: #fff;
+  --pen: #e6e6e6;
   color-scheme: dark;
 }
 
@@ -96,7 +96,7 @@ main { counter-reset: fig; }
 .logo:is([src*="neurips"], [src*="openwm"], [src*="probix"], [src*="citadel"]) { background: #fff; padding: 1px; }
 
 /* home: specimen + intro on the left, recognition on the right */
-.home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.home { font-size: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
 .home-right { padding-top: 8px; }
 .home-right h2 { margin-top: 0; color: var(--muted); font-weight: normal; }
 .specimen { margin: 0 0 36px; }
