@@ -103,10 +103,6 @@ main { counter-reset: fig; }
 .specimen pre { margin: 0; font: 5px/1 "Courier New", Courier, monospace; letter-spacing: .5px; color: var(--pen); overflow: hidden; cursor: pointer; user-select: none; transition: color .3s ease; }
 .specimen pre:hover { color: #fff; }
 .specimen pre:focus-visible { outline: 1px solid var(--accent); outline-offset: 6px; }
-.specimen figcaption { margin-top: 14px; font-size: 13px; line-height: 1.6; }
-.sp-title { color: var(--accent); font-style: italic; }
-.sp-hint { color: var(--muted); font-size: 11px; font-style: italic; margin-left: 8px; }
-.sp-stats { color: var(--muted); font-size: 12px; }
 
 /* github contributions: a dot per day, greyscale by how busy it was */
 .gh { margin-bottom: 44px; }

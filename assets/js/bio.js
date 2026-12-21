@@ -4,7 +4,6 @@
 (function () {
   var el = document.querySelector("[data-bio]");
   if (!el) return;
-  var title = document.querySelector("[data-bio-title]"), hint = document.querySelector("[data-bio-hint]"), stats = document.querySelector("[data-bio-stats]");
   var RAMP = " .,:;+*?%S#@", GLITCH = "@#$%&*+=?!;:~^/<>[]{}|", CW = 3.5, CH = 5; // 5px monospace cell
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -54,9 +53,9 @@
   }
 
   var SPECIMENS = [
-    { make: dna, axis: "x", title: "a B-DNA double helix", stats: "~10.5 base pairs per turn · 3.4 nm pitch · 2 nm wide", label: "A turning DNA double helix" },
-    { make: cell, axis: "y", live: true, title: "a cell dividing", stats: "mitosis · one cell becomes two, each with a full copy of the genome", label: "A cell pinching in two during mitosis" },
-    { make: protein, axis: "x", title: "a protein α-helix", stats: "3.6 residues per turn · 0.54 nm pitch · held by hydrogen bonds", label: "A turning protein alpha helix with its side chains" }
+    { make: dna, axis: "x", label: "A turning DNA double helix" },
+    { make: cell, axis: "y", live: true, label: "A cell pinching in two during mitosis" },
+    { make: protein, axis: "x", label: "A turning protein alpha helix with its side chains" }
   ];
   var cur = 0, pts = dna(), switched = -9, spin = 0, last = 0, tx = 0, ty = 0, mx = 0, my = 0, cols, rows, buf, motes = [];
 
@@ -103,7 +102,6 @@
     var sp = SPECIMENS[cur];
     if (!sp.live) pts = sp.make(0);
     switched = (performance.now() - now0) / 1000;
-    title.textContent = sp.title; stats.textContent = sp.stats; hint.textContent = (cur + 1) + " / " + SPECIMENS.length + " · click to cycle";
     el.setAttribute("aria-label", sp.label + " drawn in text characters. Press to show the next specimen.");
     if (calm) draw(0);
   }
