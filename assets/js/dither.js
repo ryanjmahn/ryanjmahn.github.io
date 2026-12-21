@@ -1,12 +1,20 @@
-// dithered pixel scenes. each <canvas data-scene> renders at 1/3 resolution through a 4x4 bayer
-// threshold, so smooth gradients become dot texture. data-anim canvases drift; the rest draw once.
-var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// card figures drawn in ascii, like the helix on the home page. each scene(u, v, ax, t) returns a colour on a
+// white ground; every 5px character cell samples it, and the further from white, the denser the glyph.
+// data-anim canvases move; the rest draw once.
+var RAMP = " .,:;+*?%S#@", GLITCH = "@#$%&*+=?!;:~^/<>[]{}|";
 var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function ramp(stops, k) { k = Math.max(0, Math.min(1, k)) * (stops.length - 1); var i = Math.min(stops.length - 2, Math.floor(k)); return lerp(stops[i], stops[i + 1], k - i); }
-// snap a channel to 9 levels, nudged by the bayer threshold so gradients turn into dither; pure white stays clean
-function dither(c, b) { if (c > 247) return 255; var q = Math.round((c + (b / 16 - .47) * 32) / 32) * 32; return q < 0 ? 0 : q > 255 ? 255 : q; }
+// how much ink a colour carries (0 = white ground) and what colour its glyph is drawn in on the dark page:
+// near-grey ink turns light grey, real colours keep their hue but are lifted so they read on black
+function glyph(k) {
+  var hi = Math.max(k[0], k[1], k[2]), lo = Math.min(k[0], k[1], k[2]), ink = 1 - lo / 255;
+  if (ink < .04) return null;
+  if (hi - lo < 46) { var g = Math.round(255 - (k[0] * .3 + k[1] * .59 + k[2] * .11) * .45); return [ink, "rgb(" + g + "," + g + "," + g + ")"]; }
+  var f = Math.max(1, 235 / hi), c = lerp([k[0] * f, k[1] * f, k[2] * f], BG1, .3); // lift, then a little white so deep blues still read on black
+  return [ink, "rgb(" + Math.min(255, Math.round(c[0])) + "," + Math.min(255, Math.round(c[1])) + "," + Math.min(255, Math.round(c[2])) + ")"];
+}
 function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
 function noise(x, y) {
   var xi = Math.floor(x), yi = Math.floor(y), s = x - xi, t = y - yi;
@@ -186,37 +194,37 @@ var SCENES = {
     return spinLogo("dsh.png", u, v, ax * .27, .5, t, 0) || spinLogo("univabio.svg", u, v, ax * .73, .42, t, 1.6, true) /* sheen reads as a stripe on its dark tile */ || BG1;
   }
 };
-console.assert(dither(0, 0) === 0 && dither(255, 15) === 255 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
+console.assert(glyph(BG1) === null && glyph(INK)[0] > .8 && prog(-1, 6, 3) === 1 && prog(1.5, 6, 3) === .5, "dither");
+
+var CW = 3.5, CH = 5; // a 5px monospace cell, same as the home helix
 
 document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   var scene = SCENES[cv.dataset.scene], ctx = cv.getContext && cv.getContext("2d");
   if (!scene || !ctx) return;
-  var anim = cv.hasAttribute("data-anim") && !calm, banner = cv.classList.contains("banner"), W, H, img, start = 0, raf = 0, last = 0;
+  var anim = cv.hasAttribute("data-anim") && !calm, cols, rows, start = 0, raf = 0, last = 0;
   var visible = !(anim && "IntersectionObserver" in window); // animated scenes start once scrolled into view
 
   function setup() {
-    W = Math.max(60, Math.round(cv.clientWidth / (banner ? 3 : 2)));
-    H = Math.max(40, Math.round(W * cv.clientHeight / Math.max(1, cv.clientWidth)));
-    cv.width = W; cv.height = H; img = ctx.createImageData(W, H);
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = "5px 'Courier New', Courier, monospace"; ctx.textBaseline = "top";
+    cols = Math.max(20, Math.floor(w / CW)); rows = Math.max(12, Math.floor(h / CH));
   }
   function frame(now) {
     if (!start) start = now;
-    var t = (now - start) / 1000, ax = W / H, d = img.data, st = anim ? t : -1;
-    // on load the animated scene resolves from coarse blocks to full detail
-    var e = anim ? Math.min(1, t / 1.4) : 1, bs = Math.max(1, Math.round(12 * Math.pow(1 - e, 2.2)));
-    for (var y = 0; y < H; y += bs)
-      for (var x = 0; x < W; x += bs) {
-        var c = bs > 1 ? scene(Math.min(W - 1, x + (bs >> 1)) / H, Math.min(H - 1, y + (bs >> 1)) / H, ax, st) : null;
-        for (var yy = y; yy < Math.min(H, y + bs); yy++)
-          for (var xx = x; xx < Math.min(W, x + bs); xx++) {
-            var b = BAYER[(yy & 3) * 4 + (xx & 3)], k = c || scene(xx / H, yy / H, ax, st), i = (yy * W + xx) * 4;
-            d[i] = dither(k[0], b); d[i + 1] = dither(k[1], b); d[i + 2] = dither(k[2], b); d[i + 3] = 255;
-          }
+    var t = (now - start) / 1000, ax = cols * CW / (rows * CH), st = anim ? t : -1;
+    var glitch = anim ? Math.pow(1 - Math.min(1, t / 1.4), 1.5) : 0; // on load the glyphs glitch, then settle
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (var y = 0; y < rows; y++)
+      for (var x = 0; x < cols; x++) {
+        var g = glyph(scene((x + .5) / cols * ax, (y + .5) / rows, ax, st));
+        if (!g) continue;
+        var ch = glitch && Math.random() < glitch ? GLITCH[(Math.random() * GLITCH.length) | 0] : RAMP[Math.max(1, Math.ceil(g[0] * (RAMP.length - 1)))];
+        ctx.fillStyle = g[1]; ctx.fillText(ch, x * CW, y * CH);
       }
-    ctx.putImageData(img, 0, 0);
   }
-  // card diagrams redraw at ~25fps; they are heavier per pixel than the banner and need no more
-  function loop(now) { if (banner || now - last > 40) { last = now; frame(now); } raf = visible ? requestAnimationFrame(loop) : 0; }
+  function loop(now) { if (now - last > 40) { last = now; frame(now); } raf = visible ? requestAnimationFrame(loop) : 0; } // ~25fps is plenty
   function go() { if (!anim) { frame(performance.now()); return; } if (!raf) raf = requestAnimationFrame(loop); }
 
   setup();

@@ -58,7 +58,7 @@ footer { margin-top: 24px; line-height: 1.4; }
 main h1 { font-size: 16px; margin: 0 0 12px; }
 .lede { margin-bottom: 16px; }
 
-canvas[data-scene] { display: block; width: 100%; image-rendering: pixelated; }
+canvas[data-scene] { display: block; width: 100%; }
 
 /* research cards, laid out like wenhao-lu.com/projects: text left, figure + links right */
 .card { display: grid; grid-template-columns: 4fr 3fr; gap: 1px; margin-top: 22px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
