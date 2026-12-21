@@ -108,6 +108,19 @@ main { counter-reset: fig; }
 .sp-hint { color: var(--muted); font-size: 11px; font-style: italic; margin-left: 8px; }
 .sp-stats { color: var(--muted); font-size: 12px; }
 
+/* github contributions: a dot per day, greyscale by how busy it was */
+.gh { margin-bottom: 44px; }
+.gh h2 a { color: var(--ink); text-decoration: none; }
+.gh h2 a:hover { text-decoration: underline; }
+.gh-grid { display: grid; grid-template-rows: 14px repeat(7, auto); gap: 3px; }
+.gh-grid .m { font-size: 10px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.gh-grid .d { aspect-ratio: 1; border-radius: 50%; background: #1c1c1c; }
+.gh-grid .d[data-l="1"] { background: #4a4a4a; }
+.gh-grid .d[data-l="2"] { background: #808080; }
+.gh-grid .d[data-l="3"] { background: #b8b8b8; }
+.gh-grid .d[data-l="4"] { background: #fff; }
+.gh-day { min-height: 1.6em; margin-top: 6px; font-size: 11px; color: var(--muted); }
+
 /* the content fades and lifts in on each page, the sidebar stays put */
 @media (prefers-reduced-motion: no-preference) { .content { animation: page-in .52s cubic-bezier(.2, .7, .2, 1) both; } }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
