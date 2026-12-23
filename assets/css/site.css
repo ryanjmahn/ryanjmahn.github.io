@@ -96,8 +96,12 @@ main { counter-reset: fig; }
 .logo:is([src*="neurips"], [src*="openwm"], [src*="probix"], [src*="citadel"]) { background: #fff; padding: 1px; }
 
 /* home: specimen + intro on the left, recognition on the right */
-.home { font-size: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.home { font-size: 13px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+/* spare height goes above the last section, so about and recognition end on the same line */
+.home-left, .home-right { display: flex; flex-direction: column; }
+.home-left > :last-child, .home-right > :last-child { margin-top: auto; }
 .home-right { padding-top: 8px; }
+.home .rec li:last-child { padding-bottom: 0; }
 .home-right h2 { margin-top: 0; color: var(--muted); font-weight: normal; }
 .specimen { margin: 0 0 36px; }
 .specimen pre { margin: 0; font: 5px/1 "Courier New", Courier, monospace; letter-spacing: .5px; color: var(--pen); overflow: hidden; cursor: pointer; user-select: none; transition: color .3s ease; }
@@ -108,8 +112,8 @@ main { counter-reset: fig; }
 .gh { margin-bottom: 44px; }
 .gh h2 a { color: var(--ink); text-decoration: none; }
 .gh h2 a:hover { text-decoration: underline; }
-.gh-grid { display: grid; grid-template-rows: 14px repeat(7, auto); gap: 3px; }
-.gh-grid .m { font-size: 10px; line-height: 1; color: var(--muted); white-space: nowrap; }
+.gh-grid { display: grid; grid-template-rows: 14px repeat(7, auto) 22px repeat(7, auto); gap: 3px; }
+.gh-grid .m { align-self: end; padding-bottom: 4px; font-size: 10px; line-height: 1; color: var(--muted); white-space: nowrap; }
 .gh-grid .d { aspect-ratio: 1; border-radius: 50%; background: #1c1c1c; }
 .gh-grid .d[data-l="1"] { background: #4a4a4a; }
 .gh-grid .d[data-l="2"] { background: #808080; }

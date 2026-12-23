@@ -14,17 +14,18 @@
     // four shades split at the quartiles of active days, so one huge day doesn't wash out the rest
     var nz = days.map(function (d) { return d.count; }).filter(Boolean).sort(function (a, b) { return a - b; });
     var q = function (p) { return nz.length ? nz[Math.min(nz.length - 1, Math.floor(p * nz.length))] : 0; }, q1 = q(.25), q2 = q(.5), q3 = q(.75);
-    var off = new Date(days[0].date + "T00:00:00Z").getUTCDay(), cols = Math.ceil((days.length + off) / 7), lastM = -1, lastLab = -9, frag = document.createDocumentFragment();
-    grid.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0, 1fr))";
+    var off = new Date(days[0].date + "T00:00:00Z").getUTCDay(), half = Math.ceil((days.length + off) / 14), lastM = -1, lastLab = -9, frag = document.createDocumentFragment();
+    grid.style.gridTemplateColumns = "repeat(" + half + ", minmax(0, 1fr))";
+    // two half-year rows, so the dots are twice the size
     days.forEach(function (d, i) {
-      var dt = new Date(d.date + "T00:00:00Z"), col = Math.floor((i + off) / 7) + 1, m = dt.getUTCMonth();
+      var dt = new Date(d.date + "T00:00:00Z"), week = Math.floor((i + off) / 7), col = week % half + 1, top = week < half ? 1 : 9, m = dt.getUTCMonth();
       if (m !== lastM) {
         lastM = m;
-        if (col - lastLab >= 3 && col < cols) { var lab = document.createElement("span"); lab.className = "m"; lab.textContent = MON[m]; lab.style.gridArea = "1 / " + col; frag.appendChild(lab); lastLab = col; }
+        if (week - lastLab >= 3 && col < half) { var lab = document.createElement("span"); lab.className = "m"; lab.textContent = MON[m]; lab.style.gridArea = top + " / " + col; frag.appendChild(lab); lastLab = week; }
       }
       var c = d.count, cell = document.createElement("span");
       cell.className = "d"; cell.dataset.l = c <= 0 ? 0 : c <= q1 ? 1 : c <= q2 ? 2 : c <= q3 ? 3 : 4;
-      cell.style.gridArea = (dt.getUTCDay() + 2) + " / " + col;
+      cell.style.gridArea = (dt.getUTCDay() + top + 1) + " / " + col;
       cell.title = (c || "no") + " contribution" + (c === 1 ? "" : "s") + " on " + MON[m] + " " + dt.getUTCDate();
       frag.appendChild(cell);
     });
