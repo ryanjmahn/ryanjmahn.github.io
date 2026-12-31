@@ -1,17 +1,6 @@
-/* dark theme by default, light via the sidebar button (theme.js): 14px system sans, 1.7 line height, underlined links.
+/* light theme by default, dark via the sidebar button (theme.js): 14px system sans, 1.7 line height, underlined links.
    layout: a fixed sidebar on the left, content on the right; greyscale accents, no colour */
 :root {
-  --paper: #0a0a0a;
-  --ink: #fff;
-  --muted: rgba(255, 255, 255, .55);
-  --link: #fff;
-  --line: #222;
-  --accent: #fff;
-  --pen: #e6e6e6;
-  --dot0: #1c1c1c; --dot1: #4a4a4a; --dot2: #808080; --dot3: #b8b8b8; --dot4: #fff;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
   --paper: #fff;
   --ink: #0a0a0a;
   --muted: rgba(0, 0, 0, .6);
@@ -21,6 +10,17 @@
   --pen: #333;
   --dot0: #ececec; --dot1: #c4c4c4; --dot2: #8c8c8c; --dot3: #505050; --dot4: #0a0a0a;
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #0a0a0a;
+  --ink: #fff;
+  --muted: rgba(255, 255, 255, .55);
+  --link: #fff;
+  --line: #222;
+  --accent: #fff;
+  --pen: #e6e6e6;
+  --dot0: #1c1c1c; --dot1: #4a4a4a; --dot2: #808080; --dot3: #b8b8b8; --dot4: #fff;
+  color-scheme: dark;
 }
 
 html, body { background: var(--paper); }

@@ -14,7 +14,7 @@
   }
   var saved;
   try { saved = localStorage.getItem("theme"); } catch (e) {} // storage can be blocked
-  set(saved === "light" ? "light" : "dark");
+  set(saved === "dark" ? "dark" : "light"); // light unless they chose dark
   document.addEventListener("DOMContentLoaded", function () {
     var row = document.querySelector(".socials");
     if (!row) return; // the 404 page has no sidebar
