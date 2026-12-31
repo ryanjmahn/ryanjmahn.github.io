@@ -4,12 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Research · Ryan Ahn</title>
-<meta name="description" content="Research by Ryan Ahn: evaluation reliability in protein ML, data readiness in medical imaging benchmarks, and benchmark design in cryptic pocket prediction." />
+<meta name="description" content="Research by Ryan Ahn: when scientific tools can be trusted, across protein ML, medical imaging benchmarks and cryptic pocket prediction." />
 <link rel="canonical" href="https://ryanjmahn.github.io/research/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Ryan Ahn" />
 <meta property="og:title" content="Research · Ryan Ahn" />
-<meta property="og:description" content="Research by Ryan Ahn: evaluation reliability in protein ML, data readiness in medical imaging benchmarks, and benchmark design in cryptic pocket prediction." />
+<meta property="og:description" content="Research by Ryan Ahn: when scientific tools can be trusted, across protein ML, medical imaging benchmarks and cryptic pocket prediction." />
 <meta property="og:url" content="https://ryanjmahn.github.io/research/" />
 <meta name="twitter:card" content="summary" />
 <meta name="theme-color" content="#ffffff" />
@@ -38,13 +38,13 @@
 <main id="main">
   <section aria-labelledby="h-research">
     <h1 id="h-research">Research</h1>
-    <p class="lede">My research asks when the tools scientists rely on can actually be trusted.</p>
+    <p class="lede">I test the tools and benchmarks scientists rely on, to find out when they can be trusted.</p>
     <article class="card" id="contaminated-ancestors">
       <div class="card-text">
         <h2>Evaluation Reliability in Protein ML</h2>
         <p class="meta">Co-author · <img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026 · Trust-AI-Eval (TAE) workshop · 2026</p>
-        <p>Built an AI tool to flag errors in reconstructed ancient proteins, tested it on 40 protein families, and turned what broke into a checklist other labs can use.</p>
-        <p class="nums"><b>36 of 40</b> errors caught by plain text-matching, <b>11</b> by our AI · <b>7</b> flaws in our own evaluation · an <b>11-point</b> checklist so other labs catch theirs</p>
+        <p>We built an AI tool to catch errors in reconstructed ancient proteins, then tested whether it worked. On 40 simulated protein families, simple text-matching beat it, and our own evaluation nearly hid that. We turned what went wrong into a checklist for other labs.</p>
+        <p class="nums"><b>36 of 40</b> errors caught by text-matching, <b>11 of 40</b> by our AI · <b>7</b> flaws found in our own evaluation · <b>11-point</b> checklist</p>
       </div>
       <div class="card-fig">
         <a class="paper" href="/assets/papers/contaminated-ancestors.pdf"><img src="/assets/papers/contaminated-ancestors.webp" alt="" width="210" height="272" loading="lazy" /><span><b>Contaminated Ancestors: Seven Ways Our Own Evaluation Protocol Nearly Told Us the Wrong Thing</b><small>read the paper · 9 pages</small></span></a>
@@ -55,8 +55,8 @@
       <div class="card-text">
         <h2>Data Readiness in Medical Imaging Benchmarks</h2>
         <p class="meta">Co-author · <img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026 · AI Data Readiness for Scientific Discovery (AIDaR) workshop · 2026</p>
-        <p>Showed that DermaMNIST, a widely used medical AI benchmark, shrinks images so much that most skin cancer patterns disappear, unevenly across skin tones. Built a sharper format that keeps far more detail.</p>
-        <p class="nums"><b>4 of 5</b> diagnostic patterns erased at 224×224 → 28×28 · <b>~80%</b> of detail kept instead of a third · skin-tone gap cut <b>52%</b></p>
+        <p>DermaMNIST, a widely used medical AI benchmark, shrinks skin photos to 28×28 pixels. We showed that this erases most of the patterns dermatologists diagnose by, and unevenly across skin tones. Our 18-layer format, borrowed from mapmaking, keeps far more of them, at some cost to overall accuracy.</p>
+        <p class="nums"><b>4 of 5</b> diagnostic patterns lost at 28×28 · <b>~80%</b> of pattern detail kept, up from about a third · skin-tone gap in detail kept cut by <b>52%</b></p>
       </div>
       <div class="card-fig">
         <a class="paper" href="/assets/papers/cartographic-generalization.pdf"><img src="/assets/papers/cartographic-generalization.webp" alt="" width="210" height="272" loading="lazy" /><span><b>Cartographic Generalization Exposes Non-Uniform Structure Loss in Downsampled Dermoscopy Benchmarks</b><small>read the paper · 7 pages</small></span></a>
@@ -67,8 +67,8 @@
       <div class="card-text">
         <h2>Benchmark Design in Cryptic Pocket Prediction</h2>
         <p class="meta">Sole author · with Prof. Se-Jin Hwang · <span><img class="logo" src="/assets/img/logos/cjsj.svg" alt="" width="16" height="16" loading="lazy" />CJSJ</span> honorable mention · 2026</p>
-        <p>Tested three tools on a hidden pocket in KRAS G12D, a cancer-driving protein. The one designed for hidden pockets came last. Scaled the study to 218 proteins to ask when a prediction is worth believing.</p>
-        <p class="nums"><b>0.95</b> MCC for the simplest tool vs <b>0.12</b> for the specialist · scaled to <b>218</b> proteins · a trust rule right <b>75%</b> of the time against <b>37%</b> overall</p>
+        <p>I tested three tools on a hidden drug-binding pocket in KRAS G12D, a protein mutation that drives cancer. With the pocket open, the simplest tool, based on geometry alone, came first, and the one built for hidden pockets came last. A follow-up on 218 proteins asks when a prediction is worth believing.</p>
+        <p class="nums"><b>0.95</b> accuracy score (MCC) for the simplest tool, <b>0.12</b> for the specialist · follow-up: the simplest tool was right <b>75%</b> of the time when my trust rule backed it, <b>37%</b> overall</p>
       </div>
       <div class="card-fig">
         <a class="paper" href="/assets/papers/kras-g12d-switch-ii-benchmark.pdf"><img src="/assets/papers/kras-g12d-switch-ii-benchmark.webp" alt="" width="210" height="272" loading="lazy" /><span><b>Geometry Outperforms Machine Learning on an Open Cryptic Pocket: Benchmarking Three MD-Free Computational Pocket Predictors on KRAS G12D Switch-II Pocket (SII-P)</b><small>read the paper · 5 pages</small></span></a>
