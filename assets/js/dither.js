@@ -6,13 +6,14 @@ var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").m
 
 function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function ramp(stops, k) { k = Math.max(0, Math.min(1, k)) * (stops.length - 1); var i = Math.min(stops.length - 2, Math.floor(k)); return lerp(stops[i], stops[i + 1], k - i); }
-// how much ink a colour carries (0 = white ground) and what colour its glyph is drawn in on the dark page:
-// near-grey ink turns light grey, real colours keep their hue but are lifted so they read on black
+// how much ink a colour carries (0 = white ground) and what colour its glyph is drawn in:
+// on the dark page near-grey ink turns light grey and real colours are lifted; on the light page both are darkened
 function glyph(k) {
   var hi = Math.max(k[0], k[1], k[2]), lo = Math.min(k[0], k[1], k[2]), ink = 1 - lo / 255;
   if (ink < .04) return null;
-  if (hi - lo < 46) { var g = Math.round(255 - (k[0] * .3 + k[1] * .59 + k[2] * .11) * .45); return [ink, "rgb(" + g + "," + g + "," + g + ")"]; }
-  var f = Math.max(1, 235 / hi), c = lerp([k[0] * f, k[1] * f, k[2] * f], BG1, .3); // lift, then a little white so deep blues still read on black
+  var light = document.documentElement.dataset.theme === "light";
+  if (hi - lo < 46) { var g = Math.round((k[0] * .3 + k[1] * .59 + k[2] * .11) * .45); if (!light) g = 255 - g; return [ink, "rgb(" + g + "," + g + "," + g + ")"]; }
+  var f = light ? Math.min(1, 170 / hi) : Math.max(1, 235 / hi), c = lerp([k[0] * f, k[1] * f, k[2] * f], BG1, light ? 0 : .3); // lift, then a little white so deep blues still read on black
   return [ink, "rgb(" + Math.min(255, Math.round(c[0])) + "," + Math.min(255, Math.round(c[1])) + "," + Math.min(255, Math.round(c[2])) + ")"];
 }
 function hash(x, y) { var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); }
@@ -233,5 +234,6 @@ document.querySelectorAll("canvas[data-scene]").forEach(function (cv) {
   if ("ResizeObserver" in window)
     new ResizeObserver(function () { if (cv.clientWidth === lastW) return; lastW = cv.clientWidth; setup(); if (!anim) go(); }).observe(cv);
   if (anim && "IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) go(); }).observe(cv);
+  document.addEventListener("themechange", function () { if (!anim) go(); }); // animated ones repaint themselves
   if (visible) go();
 });

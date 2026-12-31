@@ -81,15 +81,31 @@ def overflow(base, paths):
         b = pw.chromium.launch()
         for scheme in ("light", "dark"):
             ctx = b.new_context(viewport={"width": 375, "height": 800}, color_scheme=scheme)
+            ctx.add_init_script(f"localStorage.setItem('theme', '{scheme}')")
             pg = ctx.new_page()
             for path in paths:
                 pg.goto(base + path)
+                got = pg.evaluate("document.documentElement.dataset.theme")
+                if got != scheme: errors.append(f"{path}: saved {scheme} theme not applied ({got})")
                 sw, iw = pg.evaluate("[document.documentElement.scrollWidth, innerWidth]")
                 if sw > iw: errors.append(f"{path}: overflows at 375px {scheme} ({sw} > {iw})")
                 small = pg.evaluate("""[...document.querySelectorAll('a,button,input,textarea')].filter(e => {
                     const r = e.getBoundingClientRect(); if (!r.width || getComputedStyle(e).display === 'inline' || e.closest('dialog')) return false;
                     return r.height < 44 && r.width < 44 }).map(e => e.outerHTML.slice(0, 60))""")
                 for s in small: errors.append(f"{path}: tap target < 44px: {s}")
+            pg.goto(base + "/")
+            pg.click(".theme")
+            if pg.evaluate("[document.documentElement.dataset.theme, localStorage.theme]") != [{"light": "dark", "dark": "light"}[scheme]] * 2:
+                errors.append(f"theme button does not switch from {scheme}")
+            pg.add_init_script("Object.defineProperty(navigator, 'pdfViewerEnabled', { value: true })") # headless has no pdf viewer
+            pg.set_viewport_size({"width": 1280, "height": 800})
+            pg.goto(base + "/research/")
+            for a in pg.query_selector_all(".paper"):
+                a.click()
+                if pg.evaluate("document.querySelector('.reader[open] iframe')?.src.split('#')[0]") != a.evaluate("e => e.href"): errors.append("paper reader did not open")
+                pg.click(".reader button")
+                try: pg.wait_for_selector(".reader iframe", state="detached", timeout=2000) # removed on the async close event
+                except Exception: errors.append("paper reader did not close")
             ctx.close()
         b.close()
 
