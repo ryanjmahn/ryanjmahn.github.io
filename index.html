@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <script src="/assets/js/theme.js?v=4"></script>
-<link rel="stylesheet" href="/assets/css/site.css?v=109" />
+<link rel="stylesheet" href="/assets/css/site.css?v=119" />
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Ryan Ahn","alternateName":"Ahn Jaemin","url":"https://ryanjmahn.github.io/","address":{"@type":"PostalAddress","addressLocality":"Seoul","addressCountry":"KR"},"sameAs":["https://github.com/ryanjmahn","https://www.linkedin.com/in/ryan-ahn-57b570440/"]}
 </script>
@@ -39,27 +39,21 @@
 <div class="content">
 
 <main id="main" class="home">
+  <section class="hero art" aria-label="Introduction">
+    <picture><source media="(max-width: 760px)" srcset="/assets/img/art/dream-phone.webp" /><img src="/assets/img/art/dream.webp" alt="Thomas Cole, The Architect's Dream: a young man resting on his books and plans, looking out over a city of temples" width="2400" height="1475" fetchpriority="high" /></picture>
+    <div class="hero-text"><p class="headline">Hi, I'm Ryan.</p><p>I'm 17, from Seoul, and obsessed with human-centric science and technology.</p></div>
+  </section>
   <div class="home-left">
-  <figure class="specimen">
-    <pre data-bio tabindex="0" role="button" aria-label="A turning DNA double helix drawn in text characters. Press to show the next specimen."></pre>
-  </figure>
   <section class="intro" aria-labelledby="h-about">
     <h2 id="h-about">About</h2>
-    <p>Hi, I'm Ryan. I'm 17, from Seoul, and obsessed with <b>human-centric science and technology</b>.</p>
-    <p>I founded <a href="https://www.stemise.org/" target="_blank" rel="noreferrer"><img class="logo" src="/assets/img/logos/stemise.png" alt="" width="16" height="16" loading="lazy" />STEMise</a>, a student-led organization that runs free STEM competitions, programs and chapters. I <b>scaled it to 7,900+ program participants in 142 countries</b> and <b>raised $13K in cash</b> from sponsors including <span><img class="logo" src="/assets/img/logos/citadel.png" alt="" width="16" height="16" loading="lazy" />Citadel</span> &amp; <span><img class="logo" src="/assets/img/logos/hrt.png" alt="" width="16" height="16" loading="lazy" />HRT</span>.</p>
-    <p>My <a href="/research/">research</a> stress-tests the tools behind computational biology and medical AI. Two papers I co-authored were <b>accepted to <span><img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026</span> workshops</b>, and my solo-authored paper earned a <b><span><img class="logo" src="/assets/img/logos/cjsj.svg" alt="" width="16" height="16" loading="lazy" />Columbia</span> Junior Science Journal honorable mention</b>.</p>
-    <p>It all asks one question: <b>can people trust the tools they depend on?</b> That's what draws me to AI safety, and what led me to co-found <a href="/builds/">OpenWM</a>, a startup on <b>world models for the physical world</b>.</p>
-    <p><em>"The first principle is that you must not fool yourself, and you are the easiest person to fool."</em> — Richard Feynman</p>
+    <p>I founded <a href="https://www.stemise.org/" target="_blank" rel="noreferrer"><img class="logo" src="/assets/img/logos/stemise-mark.png" alt="STEMise" title="STEMise" width="28" height="28" loading="lazy" /></a>, a student-led organization that runs free STEM competitions, programs and chapters. I <b>scaled it to 7,900+ program participants in 142 countries</b> and <b>raised $13K in cash</b> from sponsors including <img class="logo" src="/assets/img/logos/citadel-wordmark.svg" alt="Citadel" title="Citadel" width="104" height="28" loading="lazy" /> <span>&amp; <img class="logo" src="/assets/img/logos/hrt.png" alt="Hudson River Trading" title="Hudson River Trading" width="28" height="28" loading="lazy" />.</span></p>
+    <p>My <a href="/research/">research</a> stress-tests the tools behind computational biology and medical AI. Two papers I co-authored were <b>accepted to <span><img class="logo" src="/assets/img/logos/neurips.png" alt="NeurIPS" title="NeurIPS" width="28" height="28" loading="lazy" /> 2026</span> workshops</b>, and my solo-authored paper earned a <b><img class="logo" src="/assets/img/logos/cjsj.svg" alt="Columbia Junior Science Journal" title="Columbia Junior Science Journal" width="28" height="28" loading="lazy" /> honorable mention</b>.</p>
+    <p>It all asks one question: <b>can people trust the tools they depend on?</b> That's what draws me to AI safety, and what led me to co-found <a href="/builds/"><img class="logo" src="/assets/img/logos/openwm.svg" alt="OpenWM" title="OpenWM" width="28" height="28" loading="lazy" /></a>, a startup on <b>world models for the physical world</b>.</p>
+    <p><em>"Science is a very human form of knowledge. … Every judgment in science stands on the edge of error, and is personal."</em> — Jacob Bronowski</p>
   </section>
   </div>
 
   <div class="home-right">
-  <section class="gh" data-gh aria-labelledby="h-gh">
-    <h2 id="h-gh"><a href="https://github.com/ryanjmahn" target="_blank" rel="noreferrer"><span data-gh-count>1,566</span> contributions in the last year</a></h2>
-    <div class="gh-grid" role="img" aria-label="GitHub contributions in the last year, one square per day"></div>
-    <p class="gh-day" data-gh-day aria-hidden="true"></p>
-  </section>
-
   <section id="recognition" aria-labelledby="h-recognition">
     <h2 id="h-recognition">Recognition</h2>
     <ul class="rec">
@@ -71,6 +65,35 @@
     </ul>
   </section>
   </div>
+
+
+  <div class="tiles">
+    <a class="art tile" href="/research/"><img src="/assets/img/art/pasteur.webp" alt="Albert Edelfelt, Louis Pasteur in his laboratory" width="1200" height="1284" loading="lazy" /><span>Research</span></a>
+    <a class="art tile" href="/builds/"><img src="/assets/img/art/forge.webp" alt="Joseph Wright of Derby, An Iron Forge" width="1200" height="1053" loading="lazy" /><span>Builds</span></a>
+  </div>
+
+  <section class="work" aria-labelledby="h-work">
+    <h2 id="h-work">Projects</h2>
+    <ul>
+      <li><a href="/initiatives/#stemise"><img src="/assets/img/sites/stemise-home.webp" alt="" width="480" height="300" loading="lazy" /><span class="work-name">STEMise</span><span class="work-meta">Free STEM competitions, programs and chapters in 142 countries</span></a></li>
+      <li><a href="/research/#contaminated-ancestors"><img src="/assets/papers/contaminated-ancestors.webp" alt="" width="420" height="544" loading="lazy" /><span class="work-name">Contaminated Ancestors</span><span class="work-meta">NeurIPS 2026 workshop paper on evaluation reliability in protein ML</span></a></li>
+      <li><a href="/initiatives/#hackathons"><img src="/assets/img/sites/dsh-projects.webp" alt="" width="480" height="300" loading="lazy" /><span class="work-name">DSH Hacks &amp; UnivaBio</span><span class="work-meta">Three global hackathons, 810+ AI projects built</span></a></li>
+      <li><a href="/research/#cartographic"><img src="/assets/papers/cartographic-generalization.webp" alt="" width="420" height="544" loading="lazy" /><span class="work-name">Cartographic Generalization</span><span class="work-meta">NeurIPS 2026 workshop paper on what medical imaging benchmarks lose</span></a></li>
+      <li><a href="/research/#kras"><img src="/assets/papers/kras-g12d-switch-ii-benchmark.webp" alt="" width="420" height="544" loading="lazy" /><span class="work-name">KRAS G12D Benchmark</span><span class="work-meta">Solo paper testing drug pocket predictors, CJSJ honorable mention</span></a></li>
+    </ul>
+  </section>
+
+  <figure class="specimen">
+    <pre data-bio tabindex="0" role="button" aria-label="A turning DNA double helix drawn in text characters. Press to show the next specimen."></pre>
+  </figure>
+
+  <section class="gh" data-gh aria-labelledby="h-gh">
+    <h2 id="h-gh"><a href="https://github.com/ryanjmahn" target="_blank" rel="noreferrer"><span data-gh-count>1,566</span> contributions in the last year</a></h2>
+    <div class="gh-grid" role="img" aria-label="GitHub contributions in the last year, one square per day"></div>
+    <p class="gh-day" data-gh-day aria-hidden="true"></p>
+  </section>
+
+  <div class="art band"><img src="/assets/img/art/coalbrookdale.webp" alt="Philip James de Loutherbourg, Coalbrookdale by Night" width="1800" height="1033" loading="lazy" /></div>
 </main>
 
 <footer id="contact">
@@ -101,7 +124,8 @@
   }, { threshold: .3 }).observe(ul);
 })();
 </script>
-<script src="/assets/js/bio.js?v=2" defer></script>
-<script src="/assets/js/github.js?v=2" defer></script>
+<script src="/assets/js/art.js?v=5" defer></script>
+<script src="/assets/js/bio.js?v=3" defer></script>
+<script src="/assets/js/github.js?v=3" defer></script>
 </body>
 </html>

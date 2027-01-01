@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <script src="/assets/js/theme.js?v=4"></script>
-<link rel="stylesheet" href="/assets/css/site.css?v=109" />
+<link rel="stylesheet" href="/assets/css/site.css?v=119" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -36,15 +36,16 @@
 <div class="content">
 
 <main id="main">
+  <div class="art banner"><img src="/assets/img/art/airpump.webp" alt="Joseph Wright of Derby, An Experiment on a Bird in the Air Pump" width="2000" height="1096" fetchpriority="high" /></div>
   <section aria-labelledby="h-research">
     <h1 id="h-research">Research</h1>
     <p class="lede">I test the tools and benchmarks scientists rely on, to find out when they can be trusted.</p>
     <article class="card" id="contaminated-ancestors">
       <div class="card-text">
         <h2>Evaluation Reliability in Protein ML</h2>
-        <p class="meta">Co-author · <img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026 · Trust-AI-Eval (TAE) workshop · 2026</p>
+        <p class="meta">Co-author&nbsp;· <img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026&nbsp;· Trust-AI-Eval (TAE) workshop&nbsp;· 2026</p>
         <p>We built an AI tool to catch errors in reconstructed ancient proteins. Simple text-matching beat it, and our own evaluation nearly hid that.</p>
-        <p class="nums"><b>36 of 40</b> errors caught by text-matching, <b>11 of 40</b> by our AI · <b>7</b> evaluation flaws found · <b>11-point</b> checklist for other labs</p>
+        <p class="nums"><b>36 of 40</b> errors caught by text-matching, <b>11 of 40</b> by our AI&nbsp;· <b>7</b> evaluation flaws found&nbsp;· <b>11-point</b> checklist for other labs</p>
       </div>
       <div class="card-fig">
         <a class="paper" href="/assets/papers/contaminated-ancestors.pdf"><img src="/assets/papers/contaminated-ancestors.webp" alt="" width="210" height="272" loading="lazy" /><span><b>Contaminated Ancestors: Seven Ways Our Own Evaluation Protocol Nearly Told Us the Wrong Thing</b><small>read the paper · 9 pages</small></span></a>
@@ -54,9 +55,9 @@
     <article class="card" id="cartographic">
       <div class="card-text">
         <h2>Data Readiness in Medical Imaging Benchmarks</h2>
-        <p class="meta">Co-author · <img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026 · AI Data Readiness for Scientific Discovery (AIDaR) workshop · 2026</p>
+        <p class="meta">Co-author&nbsp;· <img class="logo" src="/assets/img/logos/neurips.png" alt="" width="16" height="16" loading="lazy" />NeurIPS 2026&nbsp;· AI Data Readiness for Scientific Discovery (AIDaR) workshop&nbsp;· 2026</p>
         <p>DermaMNIST, a popular medical AI benchmark, shrinks skin photos until most diagnostic patterns disappear, unevenly across skin tones. Our format keeps far more, at some cost to overall accuracy.</p>
-        <p class="nums"><b>4 of 5</b> diagnostic patterns lost at 28×28 · <b>~80%</b> of detail kept, up from a third · skin-tone gap cut <b>52%</b></p>
+        <p class="nums"><b>4 of 5</b> diagnostic patterns lost at 28×28&nbsp;· <b>~80%</b> of detail kept, up from a third&nbsp;· skin-tone gap cut <b>52%</b></p>
       </div>
       <div class="card-fig">
         <a class="paper" href="/assets/papers/cartographic-generalization.pdf"><img src="/assets/papers/cartographic-generalization.webp" alt="" width="210" height="272" loading="lazy" /><span><b>Cartographic Generalization Exposes Non-Uniform Structure Loss in Downsampled Dermoscopy Benchmarks</b><small>read the paper · 7 pages</small></span></a>
@@ -66,9 +67,9 @@
     <article class="card" id="kras">
       <div class="card-text">
         <h2>Benchmark Design in Cryptic Pocket Prediction</h2>
-        <p class="meta">Sole author · with Prof. Se-Jin Hwang · <span><img class="logo" src="/assets/img/logos/cjsj.svg" alt="" width="16" height="16" loading="lazy" />CJSJ</span> honorable mention · 2026</p>
+        <p class="meta">Sole author&nbsp;· with Prof. Se-Jin Hwang&nbsp;· <span><img class="logo" src="/assets/img/logos/cjsj.svg" alt="" width="16" height="16" loading="lazy" />CJSJ</span> honorable mention&nbsp;· 2026</p>
         <p>I tested three tools on a hidden drug pocket in KRAS G12D, a cancer-driving mutation. With the pocket open, the simplest tool won and the one built for hidden pockets came last.</p>
-        <p class="nums"><b>0.12</b> MCC for the specialist, <b>0.95</b> for the simplest tool · follow-up on <b>218</b> proteins: it's right <b>75%</b> of the time when my trust rule backs it, <b>37%</b> overall</p>
+        <p class="nums"><b>0.12</b> MCC for the specialist, <b>0.95</b> for the simplest tool&nbsp;· follow-up on <b>218</b> proteins: it's right <b>75%</b> of the time when my trust rule backs it, <b>37%</b> overall</p>
       </div>
       <div class="card-fig">
         <a class="paper" href="/assets/papers/kras-g12d-switch-ii-benchmark.pdf"><img src="/assets/papers/kras-g12d-switch-ii-benchmark.webp" alt="" width="210" height="272" loading="lazy" /><span><b>Geometry Outperforms Machine Learning on an Open Cryptic Pocket: Benchmarking Three MD-Free Computational Pocket Predictors on KRAS G12D Switch-II Pocket (SII-P)</b><small>read the paper · 5 pages</small></span></a>
@@ -105,5 +106,6 @@
   box.addEventListener("close", function () { frame.remove(); });
 })();
 </script>
+<script src="/assets/js/art.js?v=5" defer></script>
 </body>
 </html>
