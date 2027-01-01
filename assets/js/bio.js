@@ -4,7 +4,7 @@
 (function () {
   var el = document.querySelector("[data-bio]");
   if (!el) return;
-  var RAMP = " .,:;+*?%S#@", GLITCH = "@#$%&*+=?!;:~^/<>[]{}|", CW = 3.5, CH = 5; // 5px monospace cell
+  var RAMP = " .,:;+*?%S#@", GLITCH = "@#$%&*+=?!;:~^/<>[]{}|", CW, CH, L; // character cell in px, and the half-length of a strand that runs off both edges
   var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function P(x, y, z, b) { return [x, y, z, b]; } // a point with brightness b
@@ -13,9 +13,9 @@
 
   // B-DNA along x: two backbones half a turn apart, base-pair rungs between them
   function dna() {
-    var pts = [], L = 1.7, R = .42, k = 3.3;
-    for (var i = 0; i <= 900; i++) {
-      var x = -L + 2 * L * i / 900;
+    var pts = [], R = .42, k = 3.3;
+    for (var i = 0; i <= 530 * L; i++) {
+      var x = -L + i / 265;
       for (var s = 0; s < 2; s++) { var a = x * k + s * Math.PI; tube(pts, x, R * Math.sin(a), R * Math.cos(a), .07, 1); }
     }
     for (var x = -L + .06; x < L; x += .115)
@@ -41,8 +41,8 @@
   }
   // a protein α-helix along x: the backbone coil (3.6 residues per turn) with a side chain on each residue
   function protein() {
-    var pts = [], L = 1.6, R = .3, turn = 2 * Math.PI / .55;
-    for (var i = 0; i <= 1400; i++) { var x = -L + 2 * L * i / 1400, a = x * turn; tube(pts, x, R * Math.sin(a), R * Math.cos(a), .06, 1); }
+    var pts = [], R = .3, turn = 2 * Math.PI / .55;
+    for (var i = 0; i <= 875 * L; i++) { var x = -L + i / 437.5, a = x * turn; tube(pts, x, R * Math.sin(a), R * Math.cos(a), .06, 1); }
     var step = .55 / 3.6;
     for (var x = -L; x <= L; x += step) {
       var a = x * turn;
@@ -57,11 +57,14 @@
     { make: cell, axis: "y", live: true, label: "A cell pinching in two during mitosis" },
     { make: protein, axis: "x", label: "A turning protein alpha helix with its side chains" }
   ];
-  var cur = 0, pts = dna(), switched = -9, spin = 0, last = 0, tx = 0, ty = 0, mx = 0, my = 0, cols, rows, buf, motes = [];
+  var cur = 0, pts, switched = -9, spin = 0, last = 0, tx = 0, ty = 0, mx = 0, my = 0, cols, rows, buf, motes = [];
 
   function size() {
+    CH = parseFloat(getComputedStyle(el).fontSize); CW = CH * .6 + .5; // Courier is .6em wide, plus the letter-spacing
     cols = Math.max(40, Math.floor(el.clientWidth / CW));
-    rows = Math.max(24, Math.round(cols * CW / CH * .62));
+    rows = Math.round(el.clientHeight / CH); // css sets the height
+    L = el.clientWidth / el.clientHeight + .35;
+    pts = SPECIMENS[cur].make(0);
     buf = new Float32Array(cols * rows);
     motes = [];
     for (var i = 0; i < Math.round(cols * rows / 260); i++) motes.push([Math.random(), Math.random(), Math.random() * 6.28, .3 + Math.random() * .5]);
@@ -108,14 +111,15 @@
   function loop(now) {
     var t = (now - now0) / 1000, dt = Math.min(.1, t - last); last = t;
     spin += dt * .55; tx += (mx - tx) * .06; ty += (my - ty) * .06;
-    draw(t);
+    var b = el.getBoundingClientRect();
+    if (b.bottom > 0 && b.top < innerHeight) draw(t); // off screen: save the battery
     requestAnimationFrame(loop);
   }
   el.addEventListener("click", next);
   el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
   addEventListener("pointermove", function (e) { var b = el.getBoundingClientRect(); mx = Math.max(-1, Math.min(1, (e.clientX - b.left) / b.width * 2 - 1)); my = Math.max(-1, Math.min(1, (e.clientY - b.top) / b.height * 2 - 1)); });
   size(); draw(0);
-  addEventListener("resize", function () { var c = cols; size(); if (c !== cols) draw(last); });
+  addEventListener("resize", function () { size(); draw(last); });
   if (!calm) requestAnimationFrame(loop);
   console.assert(dna().length > 1800 && cell(0).length > 1000 && protein().length > 900, "bio specimens");
 })();

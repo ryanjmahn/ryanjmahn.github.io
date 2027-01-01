@@ -5,6 +5,8 @@
   var USER = "ryanjmahn", grid = box.querySelector(".gh-grid"), count = box.querySelector("[data-gh-count]"), day = box.querySelector("[data-gh-day]");
   var MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
+  var narrow = matchMedia("(max-width: 760px)");
+
   function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
   function draw(data) {
     var days = (data.contributions || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -14,9 +16,9 @@
     // four shades split at the quartiles of active days, so one huge day doesn't wash out the rest
     var nz = days.map(function (d) { return d.count; }).filter(Boolean).sort(function (a, b) { return a - b; });
     var q = function (p) { return nz.length ? nz[Math.min(nz.length - 1, Math.floor(p * nz.length))] : 0; }, q1 = q(.25), q2 = q(.5), q3 = q(.75);
-    var off = new Date(days[0].date + "T00:00:00Z").getUTCDay(), half = Math.ceil((days.length + off) / 14), lastM = -1, lastLab = -9, frag = document.createDocumentFragment();
+    var off = new Date(days[0].date + "T00:00:00Z").getUTCDay(), half = Math.ceil((days.length + off) / (narrow.matches ? 14 : 7)), lastM = -1, lastLab = -9, frag = document.createDocumentFragment();
     grid.style.gridTemplateColumns = "repeat(" + half + ", minmax(0, 1fr))";
-    // two half-year rows, so the dots are twice the size
+    // phones get two half-year rows, so the dots are twice the size
     days.forEach(function (d, i) {
       var dt = new Date(d.date + "T00:00:00Z"), week = Math.floor((i + off) / 7), col = week % half + 1, top = week < half ? 1 : 9, m = dt.getUTCMonth();
       if (m !== lastM) {
@@ -37,5 +39,5 @@
   grid.addEventListener("pointerleave", function () { day.textContent = ""; });
   get("https://github-contributions-api.jogruber.de/v4/" + USER + "?y=last")
     .catch(function () { return get("/assets/data/github.json"); })
-    .then(draw).catch(function () { box.hidden = true; });
+    .then(function (data) { draw(data); narrow.addEventListener("change", function () { draw(data); }); }).catch(function () { box.hidden = true; });
 })();
